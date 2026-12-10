@@ -64,6 +64,13 @@ section.card{background:var(--surface);border:1px solid var(--line);border-radiu
 h2{font-family:var(--display);font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin:0;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 h2 small{font-family:var(--body);text-transform:none;letter-spacing:0;font-weight:400;color:var(--muted)}
 .grid{display:grid;gap:10px 12px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.total-box{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:14px 16px;border-radius:8px;background:var(--navy,#0d1b3a);color:#fff}
+.total-box label{display:flex;flex-direction:column;gap:2px;font-size:16px;flex:1}
+.total-box label b{font-family:var(--display);font-size:17px}
+.total-box small{color:#c7d2ea;font-size:12.5px;font-weight:400}
+.total-box input{flex:none;width:88px;font-family:var(--display);font-size:28px;font-weight:800;text-align:right;color:#fff;background:transparent;border:0;border-bottom:2px solid #f2b705;border-radius:0;padding:2px 4px;pointer-events:none}
+.cri-box{margin-top:14px;padding:14px 16px;border:1.5px dashed var(--line);border-radius:8px}
+.cri-box .f{margin-top:12px;max-width:260px}
 .grid.two{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:0}
 input,textarea{font:inherit;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:4px;padding:8px 10px;width:100%;min-width:0}
@@ -361,10 +368,20 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
       <div class="grid">
         <label class="f">Visitantes<input id="visitantes" inputmode="numeric" class="num"></label>
         <label class="f">Helpers em serviço<input id="diaconosServico" inputmode="numeric" class="num"></label>
-        <label class="f">Crianças apresentadas<input id="criancas" inputmode="numeric" class="num"></label>
-        <label class="f">Total de presentes<input id="totalPresentes" inputmode="numeric" class="num"></label>
         <label class="f">Ministério Infantil (participantes)<input id="infantil" inputmode="numeric" class="num"></label>
         <label class="f">Ministério de Adolescentes (participantes)<input id="adolescentes" inputmode="numeric" class="num"></label>
+      </div>
+      <div class="total-box">
+        <label for="totalPresentes"><b>👥 Total de presentes</b><small>Soma automática: visitantes + helpers + Ministério Infantil + Adolescentes</small></label>
+        <input id="totalPresentes" class="num" readonly tabindex="-1" aria-readonly="true" placeholder="0">
+      </div>
+      <div class="cri-box">
+        <fieldset class="opts" style="margin-top:0">
+          <legend>👶 Teve crianças apresentadas?</legend>
+          <label class="opt"><input type="radio" name="teveCriancas" value="Sim"><span>Sim</span></label>
+          <label class="opt"><input type="radio" name="teveCriancas" value="Não"><span>Não</span></label>
+        </fieldset>
+        <label class="f" id="criQtdBox" hidden>Quantas crianças foram apresentadas?<input id="criancas" inputmode="numeric" class="num"></label>
       </div>
       <fieldset class="opts">
         <legend>Este culto é:</legend>
@@ -726,7 +743,11 @@ function totals(r){
   const total = dz + parseBR(r.ofertasGerais) + parseBR(r.outrasEntradas);
   return {dizimos:dz,total};
 }
+function intN(v){ return parseInt(String(v||"").replace(/\D/g,""),10) || 0; }
 function recalc(){
+  const partes = ["visitantes","diaconosServico","infantil","adolescentes"];
+  const algum = partes.some(id => $(id).value.trim() !== "");
+  $("totalPresentes").value = algum ? String(partes.reduce((s,id) => s + intN($(id).value), 0)) : "";
   const r = collect();
   $("totDizimos").textContent = fmtR(r.totalDizimos);
   $("dizimos").value = fmt(r.totalDizimos);
@@ -741,6 +762,9 @@ function fill(r){
   ajustaDz(dzs.length);
   for (let i=0;i<nDz;i++){ const d=dzs[i]||{}; $("dzNome"+i).value=d.nome||""; $("dzValor"+i).value=d.valor||""; }
   for (let i=0;i<N_DC;i++) $("dc"+i).value=(r.diaconos||[])[i]||"";
+  const cq = String(r.criancas||"").trim();
+  document.querySelectorAll('input[name="teveCriancas"]').forEach(x => x.checked = cq === "" ? false : (x.value === (intN(cq) > 0 ? "Sim" : "Não")));
+  $("criQtdBox").hidden = !(intN(cq) > 0);
   const tc = (!r.tipoCulto || r.tipoCulto === "Culto normal") ? "Culto Regular" : r.tipoCulto;
   document.querySelectorAll('input[name="tipoCulto"]').forEach(x => x.checked = x.value === tc);
   const cl = r.clima || [];
@@ -760,6 +784,11 @@ $("form").addEventListener("input", e => {
   recalc();
 });
 $("form").addEventListener("submit", e => e.preventDefault());
+document.querySelectorAll('input[name="teveCriancas"]').forEach(x => x.addEventListener("change", () => {
+  if (!x.checked) return;
+  if (x.value === "Sim"){ $("criQtdBox").hidden = false; if ($("criancas").value === "0") $("criancas").value = ""; $("criancas").focus(); }
+  else { $("criQtdBox").hidden = true; $("criancas").value = "0"; }
+}));
 
 function setStatus(msg, kind){ const s=$("status"); s.textContent=msg; s.className="status"+(kind?" "+kind:""); }
 
@@ -1125,6 +1154,7 @@ function atualizarVisitantes(id, bt, st, depois){
   google.script.run.withSuccessHandler(res => {
     if (res.total === res.antes){ bt.disabled = false; msg("✓ Já está certo: " + res.total + " visitante" + (res.total === 1 ? "" : "s") + " neste culto.","ok"); return; }
     const r = res.r; r.visitantes = String(res.total);
+    if (String(r.totalPresentes||"").trim() !== "" || res.total) r.totalPresentes = String(Math.max(0, intN(r.totalPresentes) + res.total - res.antes));
     let b64; try { b64 = makePdf(r).output("datauristring").split(",")[1]; } catch(e){ bt.disabled = false; msg("Não consegui gerar o PDF novo.","err"); return; }
     msg("Atualizando o relatório e o PDF…");
     google.script.run.withSuccessHandler(ok => {
