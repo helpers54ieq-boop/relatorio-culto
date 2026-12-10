@@ -165,7 +165,36 @@ button:disabled{opacity:.5;cursor:default}
 .esc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--c);color:#fff;margin:0 -12px;padding:10px 12px}
 .esc-head b{font-family:var(--display);font-size:17px;color:#fff}
 .esc-head .hr{font-family:var(--display);font-size:14px;padding:3px 10px;border-radius:999px;background:#fff;color:var(--c);font-weight:800}
-.esc-vagas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.esc-vagas{display:grid;grid-template-columns:1fr;gap:8px}
+.esc-vaga{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:6px;align-items:center}
+.esc-vaga select{font:inherit;font-size:15px;color:var(--fg);background:var(--field);border:1.5px solid var(--line);border-radius:6px;padding:9px 8px;width:100%;min-width:0}
+.esc-vaga select:focus{outline:none;border-color:var(--accent)}
+.esc-vaga.mudou select{border-color:var(--accent);background:var(--surface)}
+.esc-vaga .livre,.esc-vaga .esp{grid-column:1/-1}
+.esc-vaga .livre,.esc-vaga .esp input,.esc-vaga .esp textarea{font:inherit;font-size:15px;color:var(--fg);background:var(--field);border:1.5px solid var(--accent);border-radius:6px;padding:9px 10px;width:100%}
+.esc-vaga .esp{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:6px;background:color-mix(in srgb,#f2b705 14%,transparent)}
+.esc-vaga .esp textarea{resize:vertical;min-height:62px}
+.esc-aviso{margin-top:2px}
+.esc-aviso-btn{width:100%;text-align:left;font-size:14px;padding:8px 10px;border:1.5px dashed var(--c);border-radius:6px;background:transparent;color:var(--fg);white-space:normal}
+.esc-aviso-ed{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.esc-aviso-ed textarea{font:inherit;font-size:15px;border:1.5px solid var(--c);border-radius:6px;padding:8px 10px;background:var(--field);color:var(--fg)}
+.esc-aviso-ed button{align-self:flex-start}
+.minha-it .av{margin:8px 0 0;padding:8px 10px;border-radius:6px;background:#fff7e6;border:1px solid #f0b84a;color:#5a3a00;font-size:14px;white-space:pre-line}
+.minha-it .fn.esp{background:#b7791f}
+.fun-item{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px}
+.fun-item textarea{grid-column:1/-1;font:inherit;font-size:15px;min-height:96px;border:1.5px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--field);color:var(--fg)}
+.fun-item input{font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--field);color:var(--fg);width:100%}
+.fun-item .rm{grid-column:1/-1;justify-self:start;font-size:13px;padding:5px 10px;border-color:#b42318;color:#b42318}
+.esc-vaga select.vazio{color:var(--muted)}
+.minha{margin:4px 0 18px;padding:14px 16px;border-radius:10px;background:var(--surface);border:1.5px solid var(--line)}
+.minha h2{font-family:var(--display);font-size:18px;margin:0 0 4px}
+.minha > p{margin:0 0 10px;font-size:14px;color:var(--muted)}
+.minha-it{border-left:5px solid var(--c,#1d3f8f);border-radius:6px;background:var(--field);padding:10px 12px;margin-top:10px}
+.minha-it .q{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700}
+.minha-it .fn{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:var(--c,#1d3f8f);color:#fff;font-size:13px;font-weight:700}
+.minha-it ul{margin:8px 0 0;padding-left:20px;font-size:14px}
+.minha-it li{margin:3px 0}
+.minha-it .eq{margin:8px 0 0;font-size:13px;color:var(--muted)}
 .esc-vagas input{padding:9px 10px}
 .esc-add{display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px dashed color-mix(in srgb,var(--c,var(--accent)) 55%,transparent);border-radius:4px;background:transparent;color:var(--c,var(--accent));padding:8px;min-height:40px;font-weight:600;font-size:14px}
 .esc-add svg{width:20px;height:20px}
@@ -310,6 +339,11 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
       <div class="logos"><img class="logo" id="logoHome" alt="Logo da 54ª Igreja do Evangelho Quadrangular"><img class="logo-helpers" data-helpers alt="Logo dos Helpers 54ª IEQ"></div>
       <div><h1>54ª IEQ</h1><p>Olá, <b id="olaNome"></b>! O que você vai fazer agora?</p></div>
     </div>
+    <section class="minha" id="minhaBox" hidden aria-live="polite">
+      <h2>📌 Minha escala</h2>
+      <p>Os próximos cultos em que você foi escalado(a), com a sua função e o que fazer.</p>
+      <div id="minhaLista"></div>
+    </section>
     <button type="button" class="menu-btn" data-go="app" data-perm="relatorio">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>
       <span><b>Fazer relatório</b><span class="d">Relatório estatístico e financeiro do culto</span></span>
@@ -320,7 +354,7 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
     </button>
     <button type="button" class="menu-btn esc" data-go="esc" data-perm="escala">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 3v3M16 3v3M7.5 13.5h3M13.5 13.5h3M7.5 17h3"/></svg></span>
-      <span><b>Escala</b><span class="d">Escreva seu nome nos cultos em que vai servir</span></span>
+      <span><b>Escala</b><span class="d">Escolher os helpers e a função de cada um em cada culto</span></span>
     </button>
     <button type="button" class="menu-btn adm" data-go="adm" data-perm="admin">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19.5 10.5v-1.2M19.5 16.7v-1.2M16.8 13h-1.2M23.4 13h-1.2M17.6 11.1l-.8-.8M22.2 15.7l-.8-.8M17.6 14.9l-.8.8M22.2 10.3l-.8.8"/><circle cx="19.5" cy="13" r="1.6"/></svg></span>
@@ -471,6 +505,15 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
     <h1>Usuários</h1>
     <p class="sub">Cadastre pessoas, aprove pedidos e escolha o que cada uma pode usar.</p>
   </header>
+  <section class="card" id="funCard">
+    <h2>Funções dos helpers <small>O nome e as tarefas de cada função. É isso que o helper vê em “Minha escala”. Para um culto diferente, use “✨ Função especial” direto na escala.</small></h2>
+    <div id="funLista"><span class="hint-p">Carregando…</span></div>
+    <div class="row-btns">
+      <button type="button" id="btnFunAdd">+ Adicionar função</button>
+      <button type="button" class="primary" id="btnFunSalvar">Salvar funções</button>
+      <span class="status" id="funStatus" role="status"></span>
+    </div>
+  </section>
   <section class="card" id="qrCard">
     <h2>QR Code da ficha de visitante <small>O visitante aponta a câmera do celular e preenche a própria ficha, sem login</small></h2>
     <div class="qr-wrap">
@@ -882,7 +925,8 @@ function go(tela){
   window.scrollTo(0,0);
   if (tela === "vis") visAbrir();
   if (tela === "esc") escAbrir();
-  if (tela === "adm") { admAbrir(); qrAbrir(); }
+  if (tela === "adm") { admAbrir(); qrAbrir(); funAbrir(); }
+  if (tela === "home") minhaCarregar();
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
 function lockMsg(msg, kind){ const s=$("lockStatus"); s.textContent=msg||""; s.className="status"+(kind?" "+kind:""); }
@@ -905,6 +949,68 @@ function logado(res){
   if (res.usuario.trocarSenha){ $("tMsg").textContent = "Por segurança, troque a senha provisória por uma só sua."; $("btnTrocaVoltar").hidden = true; authTela("fTroca"); return; }
   $("lock").hidden = true; go("home");
 }
+/* ---------- Funções dos helpers (administrador) ---------- */
+function funMsg(m,k){ const e=$("funStatus"); e.textContent=m||""; e.className="status"+(k?" "+k:""); }
+function funItem(f){
+  const d = document.createElement("div"); d.className = "fun-item";
+  const n = document.createElement("input"); n.className = "n"; n.inputMode = "numeric"; n.maxLength = 2; n.value = f.n || ""; n.placeholder = "Nº"; n.setAttribute("aria-label","Número da função");
+  const nm = document.createElement("input"); nm.className = "nm"; nm.maxLength = 60; nm.value = f.nome || ""; nm.placeholder = "Nome da função"; nm.setAttribute("aria-label","Nome da função");
+  const ta = document.createElement("textarea"); ta.className = "at"; ta.value = (f.atribuicoes || []).join("\n"); ta.placeholder = "Tarefas – uma por linha"; ta.setAttribute("aria-label","Tarefas da função");
+  const rm = document.createElement("button"); rm.type = "button"; rm.className = "rm"; rm.textContent = "Remover esta função";
+  rm.onclick = () => { d.remove(); funMsg("Toque em Salvar funções para confirmar."); };
+  d.append(n, nm, ta, rm); return d;
+}
+function funMostrar(lista){ const box = $("funLista"); box.textContent = ""; lista.forEach(f => box.appendChild(funItem(f))); }
+function funAbrir(){
+  if (!pode("admin")) return;
+  google.script.run.withSuccessHandler(funMostrar).withFailureHandler(e => funMsg(erroMsg(e),"err")).listarFuncoes(SENHA);
+}
+$("btnFunAdd").onclick = () => {
+  const usados = [...document.querySelectorAll("#funLista .n")].map(i => Number(i.value)||0);
+  const it = funItem({ n: String(Math.max(0, ...usados) + 1), nome:"", atribuicoes:[] }); $("funLista").appendChild(it); it.querySelector(".nm").focus();
+};
+$("btnFunSalvar").onclick = () => {
+  const lista = [...document.querySelectorAll("#funLista .fun-item")].map(d => ({ n: d.querySelector(".n").value.trim(), nome: d.querySelector(".nm").value.trim(), atribuicoes: d.querySelector(".at").value }));
+  if (lista.some(f => !f.n || !f.nome)){ funMsg("Cada função precisa de número e nome.","err"); return; }
+  $("btnFunSalvar").disabled = true; funMsg("Salvando…");
+  google.script.run.withSuccessHandler(l => { $("btnFunSalvar").disabled = false; funMostrar(l); escFuncoes = l; funMsg("✓ Funções salvas.","ok"); })
+    .withFailureHandler(e => { $("btnFunSalvar").disabled = false; funMsg(erroMsg(e),"err"); }).salvarFuncoes(SENHA, lista);
+};
+
+/* ---------- Minha escala (aparece para cada helper no menu) ---------- */
+function minhaCarregar(){
+  if (!SENHA) return;
+  google.script.run.withSuccessHandler(res => {
+    const box = $("minhaLista"); box.textContent = "";
+    $("minhaBox").hidden = !(res.itens && res.itens.length);
+    if (res.itens && res.itens.length) $("semPerm").hidden = true;
+    (res.itens || []).forEach(it => {
+      const tp = tipoCulto({ dia: it.dia, hora: it.horario });
+      const d = document.createElement("div"); d.className = "minha-it"; d.style.setProperty("--c", "rgb(" + tp.rgb.join(",") + ")");
+      const q = document.createElement("div"); q.className = "q";
+      const a = document.createElement("span"); a.textContent = it.dia + ", " + it.dataBR;
+      const b = document.createElement("span"); b.textContent = tp.ic + " " + horaTxt(it.horario);
+      q.append(a, b); d.appendChild(q);
+      const fn = document.createElement("span"); fn.className = "fn";
+      fn.textContent = !it.funcao ? "Função ainda não definida" : it.funcao.especial ? "✨ Função especial · " + it.funcao.nome : ("Função " + it.funcao.n + (it.funcao.nome ? " · " + it.funcao.nome : ""));
+      if (it.funcao && it.funcao.especial) fn.classList.add("esp");
+      d.appendChild(fn);
+      if (it.aviso){ const av = document.createElement("p"); av.className = "av"; av.textContent = "📝 " + it.aviso; d.appendChild(av); }
+      if (it.funcao && it.funcao.atribuicoes && it.funcao.atribuicoes.length){
+        const ul = document.createElement("ul");
+        it.funcao.atribuicoes.forEach(x => { const li = document.createElement("li"); li.textContent = x; ul.appendChild(li); });
+        d.appendChild(ul);
+      }
+      if (it.equipe && it.equipe.length){
+        const eq = document.createElement("p"); eq.className = "eq";
+        eq.textContent = "Com você: " + it.equipe.map(x => x.nome + (x.funcao ? " (F" + x.funcao + ")" : x.funcaoNome ? " (" + x.funcaoNome + ")" : "")).join(", ");
+        d.appendChild(eq);
+      }
+      box.appendChild(d);
+    });
+  }).withFailureHandler(() => { $("minhaBox").hidden = true; }).minhaEscala(SENHA);
+}
+
 /* ---------- QR Code da ficha de visitante (administrador) ---------- */
 const FICHA_URL = "https://helpers54ieq-boop.github.io/relatorio-culto/visitante.html";
 let QR_COD = "";
@@ -1389,7 +1495,7 @@ $("btnVisBaixar").onclick = () => {
 /* =================== ESCALA =================== */
 const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const VAGAS = 4, VAGAS_MAX = 20;
-let escYm = "", escCultos = [], escSlots = {}, escFora = [], escIniciado = false, escCarregando = false;
+let escYm = "", escCultos = [], escSlots = {}, escDet = {}, escAvisos = {}, escPessoas = [], escFuncoes = [], escPodeEscrever = false, escFora = [], escIniciado = false, escCarregando = false;
 const pad2 = n => String(n).padStart(2,"0");
 function cultosDoMes(ym){
   const [y,m] = ym.split("-").map(Number); const out = [];
@@ -1403,7 +1509,23 @@ function cultosDoMes(ym){
 }
 const chaveEsc = (c,v) => c.iso + "|" + c.hora + "|" + v;
 const horaTxt = h => h.slice(0,2).replace(/^0/,"") + "h" + (h.slice(3)==="00" ? "" : h.slice(3));
-function escDirty(){ return [...document.querySelectorAll("#escList input[data-k]")].some(i => i.value.trim() !== (escSlots[i.dataset.k]||"")); }
+const escSigDe = (nome, funcao, espNome, espAtrib, login) => [nome||"", funcao||"", funcao==="esp" ? (espNome||"") : "", funcao==="esp" ? (espAtrib||"") : "", login||""].join("|");
+const escSig = k => { const d = escDet[k] || {}; return escSlots[k] ? escSigDe(escSlots[k], d.funcao, d.espNome, d.espAtrib, d.login) : escSigDe(); };
+const limpaAtrib = t => String(t||"").split(/\r?\n/).map(x => x.trim()).filter(Boolean).join("\n");
+function escVagaVal(el){
+  const pv = el.querySelector("select.p").value, fv = el.querySelector("select.f").value;
+  let login = "", nome = "";
+  if (pv.indexOf("u:") === 0){ login = pv.slice(2); const p = escPessoas.find(x => x.login === login); nome = p ? p.nome : login; }
+  else if (pv.indexOf("t:") === 0) nome = pv.slice(2);
+  else if (pv === "x:") nome = el.querySelector("input.livre").value.replace(/\s+/g," ").trim();
+  if (!nome) return { login:"", nome:"", funcao:"", espNome:"", espAtrib:"" };
+  let funcao = fv, espNome = "", espAtrib = "";
+  if (fv === "esp"){ espNome = el.querySelector("input.esp-nome").value.replace(/\s+/g," ").trim(); espAtrib = limpaAtrib(el.querySelector("textarea.esp-atrib").value); if (!espNome) funcao = ""; }
+  return { login, nome, funcao, espNome, espAtrib };
+}
+const escVagaSig = el => { const v = escVagaVal(el); return escSigDe(v.nome, v.funcao, v.espNome, v.espAtrib, v.login); };
+function escDirty(){ return [...document.querySelectorAll("#escList .esc-vaga[data-k]")].some(el => escVagaSig(el) !== escSig(el.dataset.k)); }
+const escFuncRot = (funcao, espNome) => funcao === "esp" ? (espNome || "especial") : (funcao ? "F" + funcao : "");
 function escSetStatus(msg,kind){ const s=$("escStatus"); s.textContent=msg; s.className="status"+(kind?" "+kind:""); }
 function tipoCulto(c){
   if (c.dia === "Quarta-feira") return { cls:"t-qua20", ic:"⛪", zap:"🟣", rgb:[123,47,191], tint:[243,235,250] };
@@ -1411,7 +1533,7 @@ function tipoCulto(c){
   return { cls:"t-dom19", ic:"🌙", zap:"🔵", rgb:[29,95,209], tint:[232,239,251] };
 }
 function escVagasSalvas(c){ let mx = 0; const pre = c.iso + "|" + c.hora + "|"; Object.keys(escSlots).forEach(k => { if (k.indexOf(pre) === 0) mx = Math.max(mx, Number(k.slice(pre.length))); }); return mx; }
-function escNomesDe(c){ const pre = c.iso + "|" + c.hora + "|"; return Object.keys(escSlots).filter(k => k.indexOf(pre) === 0 && escSlots[k]).sort((a,b) => Number(a.slice(pre.length)) - Number(b.slice(pre.length))).map(k => escSlots[k]); }
+function escNomesDe(c){ const pre = c.iso + "|" + c.hora + "|"; return Object.keys(escSlots).filter(k => k.indexOf(pre) === 0 && escSlots[k]).sort((a,b) => Number(a.slice(pre.length)) - Number(b.slice(pre.length))).map(k => { const d = escDet[k] || {}, f = escFuncRot(d.funcao, d.espNome); return escSlots[k] + (f ? " (" + f + ")" : ""); }); }
 function escRender(){
   const box = $("escList"); box.textContent = "";
   const hoje = hojeISO(); let semAtual = "";
@@ -1426,14 +1548,43 @@ function escRender(){
     let n = 0;
     const addVaga = () => {
       const v = ++n, k = chaveEsc(c,v);
-      const inp = document.createElement("input");
-      inp.dataset.k = k; inp.setAttribute("list","escNomes"); inp.autocomplete = "off"; inp.maxLength = 60;
-      inp.placeholder = "Helper " + v; inp.setAttribute("aria-label", c.dia + " " + d + "/" + m + " " + horaTxt(c.hora) + ", vaga " + v);
-      inp.value = escSlots[k] || "";
-      inp.addEventListener("input", () => inp.classList.toggle("mudou", inp.value.trim() !== (escSlots[k]||"")));
-      vg.insertBefore(inp, mais);
+      const el = document.createElement("div"); el.className = "esc-vaga"; el.dataset.k = k;
+      const sp = document.createElement("select"); sp.className = "p";
+      sp.setAttribute("aria-label", c.dia + " " + d + "/" + m + " " + horaTxt(c.hora) + ", helper " + v);
+      const o0 = new Option("Helper " + v + " — escolher", ""); sp.appendChild(o0);
+      const det = escDet[k] || {}, nomeSalvo = escSlots[k] || "";
+      const temLogin = det.login && escPessoas.some(p => p.login === det.login);
+      escPessoas.forEach(p => sp.appendChild(new Option(p.nome, "u:" + p.login)));
+      if (nomeSalvo && !temLogin) sp.appendChild(new Option(nomeSalvo + " (sem login)", "t:" + nomeSalvo));
+      if (escPodeEscrever) sp.appendChild(new Option("✏️ Escrever nome (pessoa sem login)…", "x:"));
+      sp.value = nomeSalvo ? (temLogin ? "u:" + det.login : "t:" + nomeSalvo) : "";
+      const livre = document.createElement("input"); livre.className = "livre"; livre.maxLength = 60; livre.autocomplete = "off";
+      livre.placeholder = "Nome completo da pessoa"; livre.setAttribute("aria-label", "Nome da pessoa sem login, helper " + v); livre.hidden = true;
+      const sf = document.createElement("select"); sf.className = "f";
+      sf.setAttribute("aria-label", "Função do helper " + v + " em " + c.dia + " " + d + "/" + m + " " + horaTxt(c.hora));
+      sf.appendChild(new Option("Função", ""));
+      escFuncoes.forEach(f => sf.appendChild(new Option("F" + f.n + " · " + f.nome, f.n)));
+      sf.appendChild(new Option("✨ Função especial…", "esp"));
+      sf.value = nomeSalvo ? (det.funcao || "") : "";
+      const esp = document.createElement("div"); esp.className = "esp"; esp.hidden = true;
+      const en = document.createElement("input"); en.className = "esp-nome"; en.maxLength = 60; en.placeholder = "Nome da função (ex.: Apoio da cantata)";
+      en.setAttribute("aria-label", "Nome da função especial, helper " + v);
+      const ea = document.createElement("textarea"); ea.className = "esp-atrib"; ea.rows = 3; ea.placeholder = "O que fazer – uma tarefa por linha";
+      ea.setAttribute("aria-label", "Atribuições da função especial, helper " + v);
+      if (det.funcao === "esp"){ en.value = det.espNome || ""; ea.value = det.espAtrib || ""; }
+      esp.append(en, ea);
+      const marca = () => {
+        livre.hidden = sp.value !== "x:"; esp.hidden = sf.value !== "esp";
+        sp.classList.toggle("vazio", !sp.value); sf.classList.toggle("vazio", !sf.value); sf.disabled = !sp.value;
+        el.classList.toggle("mudou", escVagaSig(el) !== escSig(k));
+      };
+      sp.addEventListener("change", () => { if (!sp.value) sf.value = ""; marca(); if (sp.value === "x:") livre.focus(); });
+      sf.addEventListener("change", () => { marca(); if (sf.value === "esp") en.focus(); });
+      [livre, en, ea].forEach(i => i.addEventListener("input", marca));
+      el.append(sp, sf, livre, esp); marca();
+      vg.insertBefore(el, mais);
       if (n >= VAGAS_MAX) mais.hidden = true;
-      return inp;
+      return sp;
     };
     const mais = document.createElement("button"); mais.type = "button"; mais.className = "esc-add";
     mais.title = "Adicionar mais um helper"; mais.setAttribute("aria-label", "Adicionar mais um helper em " + c.dia + " " + d + "/" + m + " " + horaTxt(c.hora));
@@ -1442,7 +1593,22 @@ function escRender(){
     vg.appendChild(mais);
     const salvas = escVagasSalvas(c);
     for (let v=1; v<=Math.max(VAGAS, salvas); v++) addVaga();
-    card.append(head, vg); box.appendChild(card);
+    const avBox = document.createElement("div"); avBox.className = "esc-aviso";
+    const avTxt = escAvisos[c.iso + "|" + c.hora] || "";
+    const avBtn = document.createElement("button"); avBtn.type = "button"; avBtn.className = "esc-aviso-btn";
+    avBtn.textContent = avTxt ? "📝 Aviso: " + avTxt : "📝 Escrever aviso para este culto (evento especial, horário…)";
+    const avEd = document.createElement("div"); avEd.className = "esc-aviso-ed"; avEd.hidden = true;
+    const avTa = document.createElement("textarea"); avTa.rows = 2; avTa.maxLength = 500; avTa.value = avTxt;
+    avTa.placeholder = "Ex.: Cantata de Natal – chegar às 18h, todos de colete"; avTa.setAttribute("aria-label", "Aviso do culto " + c.dia + " " + d + "/" + m + " " + horaTxt(c.hora));
+    const avOk = document.createElement("button"); avOk.type = "button"; avOk.textContent = "Salvar aviso";
+    avOk.onclick = () => {
+      avOk.disabled = true; escSetStatus("Salvando o aviso…");
+      google.script.run.withSuccessHandler(res => { avOk.disabled = false; if (res.ym !== escYm) return; const sujos = escDirty(); escAvisos = res.avisos || {}; if (sujos){ avBtn.textContent = avTa.value.trim() ? "📝 Aviso: " + avTa.value.trim() : "📝 Escrever aviso para este culto (evento especial, horário…)"; avEd.hidden = true; } else escAplica(res); escSetStatus("✓ Aviso salvo. Os helpers escalados nesse culto já veem.","ok"); })
+        .withFailureHandler(e => { avOk.disabled = false; escSetStatus(erroMsg(e),"err"); }).salvarAvisoCulto(SENHA, escYm, c.iso, c.hora, avTa.value);
+    };
+    avBtn.onclick = () => { avEd.hidden = !avEd.hidden; if (!avEd.hidden) avTa.focus(); };
+    avEd.append(avTa, avOk); avBox.append(avBtn, avEd);
+    card.append(head, avBox, vg); box.appendChild(card);
   });
   if (!escCultos.length){ const p=document.createElement("p"); p.className="hint-p"; p.textContent="Nenhum culto neste mês."; box.appendChild(p); }
 }
@@ -1470,16 +1636,21 @@ function escMarcarFora(nome, incluir){
 $("btnEscFora").onclick = () => escMarcarFora($("escForaNome").value, true);
 $("escForaNome").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); escMarcarFora($("escForaNome").value, true); } });
 function escNomesLista(nomes){ const dl=$("escNomes"); dl.textContent=""; (nomes||[]).forEach(n=>{ const o=document.createElement("option"); o.value=n; dl.appendChild(o); }); }
+function escAplica(res){
+  escSlots = res.slots || {}; escDet = res.det || {}; escAvisos = res.avisos || {}; escFora = res.fora || []; escPodeEscrever = !!res.podeEscrever;
+  if (res.pessoas) escPessoas = res.pessoas; if (res.funcoes) escFuncoes = res.funcoes;
+  escNomesLista(res.nomes); escRender(); escForaRender();
+}
 function escCarregar(){
   const ym = $("escAno").value + "-" + $("escMes").value;
-  escYm = ym; escCultos = cultosDoMes(ym); escSlots = {}; escFora = []; $("escLinkBox").hidden = true;
+  escYm = ym; escCultos = cultosDoMes(ym); escSlots = {}; escDet = {}; escFora = []; $("escLinkBox").hidden = true;
   $("escForaCard").querySelector("h2").textContent = "Não vou poder servir em " + escTitulo();
   escRender(); escForaRender(); escCarregando = true;
-  document.querySelectorAll("#escList input").forEach(i => i.disabled = true);
+  document.querySelectorAll("#escList select").forEach(i => i.disabled = true);
   escSetStatus("Carregando a escala…");
   google.script.run
-    .withSuccessHandler(res => { escCarregando = false; if (res.ym !== escYm) return; escSlots = res.slots || {}; escFora = res.fora || []; escNomesLista(res.nomes); escRender(); escForaRender(); escSetStatus(""); })
-    .withFailureHandler(err => { escCarregando = false; document.querySelectorAll("#escList input").forEach(i => i.disabled = false); escSetStatus((err && err.message) || "Não foi possível carregar a escala.", "err"); })
+    .withSuccessHandler(res => { escCarregando = false; if (res.ym !== escYm) return; escAplica(res); escSetStatus(""); })
+    .withFailureHandler(err => { escCarregando = false; document.querySelectorAll("#escList select").forEach(i => i.disabled = false); escSetStatus((err && err.message) || "Não foi possível carregar a escala.", "err"); })
     .obterEscala(SENHA, ym);
 }
 let escYmAnterior = "";
@@ -1506,10 +1677,13 @@ function escAbrir(){
 }
 $("btnEscSalvar").onclick = () => {
   if (escCarregando) return;
-  const mud = [...document.querySelectorAll("#escList input[data-k]")]
-    .filter(i => i.value.trim() !== (escSlots[i.dataset.k]||""))
-    .map(i => ({ chave:i.dataset.k, nome:i.value.trim().replace(/\s+/g," "), anterior: escSlots[i.dataset.k]||"" }));
-  if (!mud.length){ escSetStatus("Nada para salvar. Escreva seu nome em um culto primeiro."); return; }
+  const mud = [...document.querySelectorAll("#escList .esc-vaga[data-k]")]
+    .filter(el => escVagaSig(el) !== escSig(el.dataset.k))
+    .map(el => { const v = escVagaVal(el); return { chave:el.dataset.k, login:v.login, nome:v.nome, funcao:v.funcao, espNome:v.espNome, espAtrib:v.espAtrib, anterior: escSig(el.dataset.k) }; });
+  const livreVazio = [...document.querySelectorAll("#escList .esc-vaga[data-k]")].some(el => el.querySelector("select.p").value === "x:" && !el.querySelector("input.livre").value.trim());
+  if (livreVazio){ escSetStatus("Escreva o nome da pessoa sem login (ou escolha alguém da lista).","err"); return; }
+  if (!mud.length){ escSetStatus("Nada para salvar. Escolha um helper em um culto primeiro."); return; }
+  const semFuncao = mud.filter(m => m.nome && !m.funcao).length;
   $("btnEscSalvar").disabled = true; escSetStatus("Salvando…");
   const ym = escYm;
   google.script.run
@@ -1518,7 +1692,7 @@ $("btnEscSalvar").onclick = () => {
       if (ym !== escYm) return;
       // mantém o que a pessoa escreveu nas vagas em conflito, para ela ver
       const meus = {}; mud.forEach(m => meus[m.chave] = m.nome);
-      escSlots = res.slots || {}; escFora = res.fora || []; escNomesLista(res.nomes); escRender(); escForaRender();
+      escAplica(res);
       if (res.conflitos && res.conflitos.length){
         const nomes = res.conflitos.map(c => { const [iso,h] = c.chave.split("|"); return iso.slice(8,10)+"/"+iso.slice(5,7)+" "+horaTxt(h) + (c.atual ? " (" + c.atual + ")" : ""); });
         escSetStatus("Salvo, mas " + res.conflitos.length + " vaga(s) foram preenchidas por outra pessoa enquanto você editava: " + nomes.join(", ") + ". Escolha outra vaga.", "err");
@@ -1526,7 +1700,7 @@ $("btnEscSalvar").onclick = () => {
         const norm = n => n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
         const foraN = escFora.map(norm);
         const ambos = [...new Set(mud.map(m => m.nome).filter(n => n && foraN.includes(norm(n))))];
-        escSetStatus("✓ Escala salva." + (ambos.length ? " Atenção: " + ambos.join(", ") + " também está na lista de quem não pode servir neste mês." : ""), ambos.length ? "err" : "ok");
+        escSetStatus("✓ Escala salva. Cada helper já vê a escala dele ao abrir o app." + (semFuncao ? " Faltou escolher a função de " + semFuncao + " helper(s)." : "") + (ambos.length ? " Atenção: " + ambos.join(", ") + " também está na lista de quem não pode servir neste mês." : ""), (ambos.length || semFuncao) ? "err" : "ok");
       }
     })
     .withFailureHandler(err => { $("btnEscSalvar").disabled = false; escSetStatus("Não foi possível salvar: " + ((err && err.message) || "erro") + ". Tente de novo.", "err"); })
@@ -1543,6 +1717,7 @@ function escTexto(){
     const falta = Math.max(0, VAGAS - nomes.length);
     t += tipoCulto(c).zap + " " + horaTxt(c.hora) + ": " + (nomes.length ? nomes.join(", ") : "—") + (falta ? "  _(" + falta + " vaga" + (falta>1?"s":"") + ")_" : "") + "\n";
   });
+  if (escFuncoes.length) t += "\n*Funções:* " + escFuncoes.map(f => "F" + f.n + " = " + f.nome).join(" · ") + "\n";
   if (escFora.length) t += "\n🚫 *Não vão servir neste mês:* " + escFora.join(", ") + "\n";
   return t;
 }
@@ -1591,6 +1766,10 @@ function makeEscPdf(){
     if (falta){ const lastY = y+5.2+Math.max(0,linhasH.length-1)*4.2; doc.setFont("helvetica","normal"); doc.setFontSize(7.5); doc.setTextColor(179,32,28); doc.text(falta+" vaga"+(falta>1?"s":""), R-1.5, lastY, {align:"right"}); }
     y+=rh;
   });
+  if (escFuncoes.length){
+    if (y+12>282){ doc.addPage(); cab(); y=37; }
+    y+=7; t("Funções: " + escFuncoes.map(f => "F" + f.n + " = " + f.nome).join("   ·   "), L, y, {s:8.5, c:GRAY});
+  }
   if (escFora.length){
     if (y+16>282){ doc.addPage(); cab(); y=37; }
     y+=8; t("Não vão servir neste mês:",L,y,{b:1,s:9.5,c:NAVY});
