@@ -197,6 +197,10 @@ button:disabled{opacity:.5;cursor:default}
 .corr-item b{font-family:var(--display)}
 .corr-item small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .corr-item button{padding:7px 14px;font-size:14px}
+.corr-item .bts{display:flex;gap:8px;flex-wrap:wrap}
+.corr-item .st{flex-basis:100%;font-size:13px;margin:0}
+.vis-atu{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.vis-atu p{margin:0 0 10px;font-size:14px;color:var(--muted)}
 .sair{align-self:center;border:0;background:transparent;color:var(--muted);text-decoration:underline;font-weight:500;padding:6px}
 .back{align-self:flex-start;padding:6px 12px;font-size:14px;margin-bottom:6px}
 /* ---- visitantes ---- */
@@ -332,11 +336,11 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
     <h1>54ª Igreja do Evangelho Quadrangular</h1>
     <p class="sub">Rua Carmelo Greca Junior, 120 · Jardim Esmeralda · Xaxim · Curitiba‑PR · COD 2716</p>
     <p class="pastor">Pastor titular: <b>JAIRO JOAO TAPOROSKY JUNIOR</b> · Prontuário 33.753‑Pr</p>
-    <button type="button" id="btnCorrigir" class="btn-corr" hidden>✏️ Corrigir um relatório salvo</button>
+    <button type="button" id="btnCorrigir" class="btn-corr" hidden>📋 Relatórios salvos · corrigir ou atualizar visitantes</button>
     <div class="editing" id="editing" hidden></div>
   </header>
   <section class="card" id="corrBox" hidden>
-    <h2>Corrigir um relatório salvo <small>Toque em Abrir no relatório que precisa de correção</small></h2>
+    <h2>Relatórios salvos <small>🔄 Visitantes: conta as fichas do culto e atualiza o número no relatório e no PDF. ✏️ Corrigir: abre o relatório para mudar qualquer dado.</small></h2>
     <div class="corr-list" id="corrLista"><p class="hint-p">Carregando…</p></div>
     <div class="row-btns"><button type="button" id="btnCorrFechar">Fechar</button><span class="status" id="corrStatus" role="status"></span></div>
   </section>
@@ -433,6 +437,10 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
     <div class="linkbox">
       <span>O PDF ficou guardado no Google Drive. Abra pelo botão abaixo e use o compartilhar do celular para enviar.</span>
       <a class="btnlink" id="pdfLink" href="#" target="_blank" rel="noopener">Abrir PDF</a>
+    </div>
+    <div class="vis-atu">
+      <p>Os visitantes ainda estão preenchendo a ficha? Quando todos terminarem, toque aqui. O número de visitantes do relatório e o PDF são atualizados sozinhos.</p>
+      <div class="row-btns"><button type="button" class="primary" id="btnVisAtuRes">🔄 Atualizar visitantes</button><span class="status" id="visAtuStatus" role="status"></span></div>
     </div>
   </section>
 </div>
@@ -858,7 +866,7 @@ function aplicarUsuario(u){
   let algum = false;
   document.querySelectorAll("#home [data-perm]").forEach(b => { const ok = pode(b.dataset.perm) || (b.dataset.perm === "relatorio" && pode("corrigir")); b.hidden = !ok; if (ok && b.dataset.perm!=="admin") algum = true; });
   $("semPerm").hidden = algum || pode("admin");
-  $("btnCorrigir").hidden = !pode("corrigir");
+  $("btnCorrigir").hidden = !(pode("corrigir") || pode("relatorio"));
   const share = pode("compartilhar");
   $("btnEscPdf").hidden = !share; $("btnEscZap").hidden = !share;
 }
@@ -1067,13 +1075,14 @@ function salvar(){
   if (!window.jspdf){ setStatus("O gerador de PDF não carregou. Recarregue a página.","err"); return; }
   const b64 = makePdf(r).output("datauristring").split(",")[1];
   const corrigindo = !!editingId;
-  if (!corrigindo && !pode("relatorio")){ setStatus("Você tem permissão só para corrigir. Toque em “Corrigir um relatório salvo” e escolha o relatório.","err"); return; }
+  if (!corrigindo && !pode("relatorio")){ setStatus("Você tem permissão só para corrigir. Toque em “Relatórios salvos” e escolha o relatório.","err"); return; }
   $("btnSave").disabled = true; setStatus(corrigindo ? "Salvando a correção…" : "Salvando na planilha…");
   const run = google.script.run
     .withSuccessHandler(res => {
       $("btnSave").disabled = false;
       setStatus(corrigindo ? "✓ Correção salva. O relatório na planilha e o PDF foram atualizados." : "Relatório salvo na planilha.","ok");
       if (res && res.link){ $("pdfLink").href = res.link; $("resultado").hidden = false; $("resultado").scrollIntoView({behavior:"smooth"}); }
+      ULTIMO_ID = (res && res.id) || editingId || ""; $("visAtuStatus").textContent = ""; $("btnVisAtuRes").closest(".vis-atu").hidden = !ULTIMO_ID;
     })
     .withFailureHandler(err => {
       $("btnSave").disabled = false;
@@ -1089,19 +1098,45 @@ $("btnCorrigir").onclick = () => {
   $("corrBox").hidden = false; corrMsg("Carregando…"); $("corrBox").scrollIntoView({behavior:"smooth",block:"start"});
   google.script.run.withSuccessHandler(lista => {
     corrMsg(""); const box=$("corrLista"); box.textContent="";
-    if (!lista.length){ box.innerHTML='<p class="hint-p">Nenhum relatório disponível para correção ainda. Só aparecem os relatórios salvos depois desta atualização.</p>'; return; }
+    if (!lista.length){ box.innerHTML='<p class="hint-p">Nenhum relatório salvo ainda. Só aparecem os relatórios salvos depois da atualização de 26/11.</p>'; return; }
     lista.forEach(it => {
       const d=document.createElement("div"); d.className="corr-item";
       const t=document.createElement("div"); const b=document.createElement("b"); b.textContent = it.data + " · " + it.dia + (it.horario ? " · " + it.horario : "");
-      const sm=document.createElement("small"); sm.textContent = "Total " + fmtR(Number(it.total)||0) + " · enviado por " + (it.enviadoPor||"–") + (it.editadoPor ? " · corrigido por " + it.editadoPor : "");
+      const sm=document.createElement("small"); sm.textContent = "Visitantes " + (it.visitantes || "0") + " · Total " + fmtR(Number(it.total)||0) + " · enviado por " + (it.enviadoPor||"–") + (it.editadoPor ? " · corrigido por " + it.editadoPor : "");
       t.append(b,sm);
-      const bt=document.createElement("button"); bt.type="button"; bt.textContent="Abrir";
-      bt.onclick = () => corrAbrir(it, bt);
-      d.append(t,bt); box.appendChild(d);
+      const bts=document.createElement("div"); bts.className="bts";
+      const st=document.createElement("p"); st.className="status st";
+      const bv=document.createElement("button"); bv.type="button"; bv.textContent="🔄 Visitantes";
+      bv.onclick = () => atualizarVisitantes(it.id, bv, st, n => { it.visitantes = String(n); sm.textContent = sm.textContent.replace(/^Visitantes \d+/, "Visitantes " + n); });
+      bts.appendChild(bv);
+      if (pode("corrigir")) { const bt=document.createElement("button"); bt.type="button"; bt.textContent="✏️ Corrigir"; bt.onclick = () => corrAbrir(it, bt); bts.appendChild(bt); }
+      d.append(t,bts,st); box.appendChild(d);
     });
   }).withFailureHandler(err => corrMsg(erroMsg(err),"err")).listarRelatorios(SENHA);
 };
 $("btnCorrFechar").onclick = () => { $("corrBox").hidden = true; };
+
+/* ---------- atualizar só a quantidade de visitantes ---------- */
+let ULTIMO_ID = "";
+function atualizarVisitantes(id, bt, st, depois){
+  const msg = (m,k) => { st.textContent = m || ""; st.className = st.className.replace(/ (ok|err)/g,"") + (k ? " " + k : ""); };
+  if (!window.jspdf){ msg("O gerador de PDF não carregou. Recarregue a página.","err"); return; }
+  bt.disabled = true; msg("Contando as fichas de visitante…");
+  google.script.run.withSuccessHandler(res => {
+    if (res.total === res.antes){ bt.disabled = false; msg("✓ Já está certo: " + res.total + " visitante" + (res.total === 1 ? "" : "s") + " neste culto.","ok"); return; }
+    const r = res.r; r.visitantes = String(res.total);
+    let b64; try { b64 = makePdf(r).output("datauristring").split(",")[1]; } catch(e){ bt.disabled = false; msg("Não consegui gerar o PDF novo.","err"); return; }
+    msg("Atualizando o relatório e o PDF…");
+    google.script.run.withSuccessHandler(ok => {
+      bt.disabled = false;
+      msg("✓ Visitantes atualizados: era " + res.antes + ", agora são " + ok.total + ". O PDF novo já está salvo.","ok");
+      if (ok.link && $("pdfLink")) $("pdfLink").href = ok.link;
+      if (depois) depois(ok.total);
+    }).withFailureHandler(e => { bt.disabled = false; msg(erroMsg(e),"err"); })
+      .gravarVisitantesRelatorio(SENHA, id, res.total, b64, pdfName(r));
+  }).withFailureHandler(e => { bt.disabled = false; msg(erroMsg(e),"err"); }).visitantesDoRelatorio(SENHA, id);
+}
+$("btnVisAtuRes").onclick = () => { if (ULTIMO_ID) atualizarVisitantes(ULTIMO_ID, $("btnVisAtuRes"), $("visAtuStatus")); };
 function corrAbrir(it, bt){
   bt.disabled = true; corrMsg("Abrindo…");
   google.script.run.withSuccessHandler(rr => {
