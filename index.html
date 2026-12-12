@@ -253,6 +253,13 @@ button:disabled{opacity:.5;cursor:default}
 .qr-info{flex:1;min-width:220px}
 .qr-info p{margin:0 0 10px;font-size:14px}
 .qr-link a{color:var(--accent);font-weight:600;word-break:break-all}
+.chk-av{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:12px;border-radius:8px;background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);font-size:15px;font-weight:600;cursor:pointer}
+.chk-av input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--accent)}
+.chk-av small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}
+.usu .ct{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:10px 0 4px}
+.usu .ct input,.usu .ct select{font:inherit;font-size:14px;padding:8px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--field);color:var(--fg);width:100%}
+.usu .ct label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}
+.esc-zap{grid-column:1/-1;justify-self:start;font-size:13px;padding:6px 12px;border-radius:999px;border:1.5px solid #128c4a;color:#0f7a40;background:transparent}
 .btn-perigo{border-color:#b42318!important;color:#b42318!important}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{padding:6px 12px;font-size:13px;border-radius:999px;font-weight:500}
@@ -297,7 +304,17 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
       <label class="f">Usuário<input id="aLogin" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
       <label class="f">Senha<input id="aSenha" type="password" autocomplete="current-password"></label>
       <button class="primary" type="submit" id="btnEntrar">Entrar</button>
+      <button type="button" class="linkbtn" data-auth="fRecuperar">Esqueci minha senha</button>
       <button type="button" class="linkbtn" data-auth="fCadastro">Não tem conta? <b>Cadastre-se</b></button>
+    </form>
+
+    <form id="fRecuperar" class="auth" novalidate hidden>
+      <h1 style="font-size:22px">Esqueci minha senha</h1>
+      <p>Digite o seu usuário ou o seu e-mail. Vamos mandar uma <b>senha provisória</b> para o e-mail do seu cadastro. Depois, ao entrar, você cria uma senha nova.</p>
+      <label class="f">Usuário ou e-mail<input id="rId" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <button class="primary" type="submit" id="btnRecuperar">Mandar senha para o meu e-mail</button>
+      <p class="hint-p" style="margin-top:12px">Não tem e-mail no cadastro? Peça ao administrador para redefinir a sua senha.</p>
+      <button type="button" class="linkbtn" data-auth="fEntrar">Voltar para <b>Entrar</b></button>
     </form>
 
     <form id="fCadastro" class="auth" novalidate hidden>
@@ -307,6 +324,11 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
       <label class="f">Escolha um usuário<input id="cLogin" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex.: maria.silva"></label>
       <label class="f">Crie uma senha<input id="cSenha" type="password" autocomplete="new-password" placeholder="pelo menos 4 caracteres"></label>
       <label class="f">Repita a senha<input id="cSenha2" type="password" autocomplete="new-password"></label>
+      <label class="chk-av"><input type="checkbox" id="cAv" checked><span>Quero receber os avisos da minha escala <small>(lembrete por e-mail na véspera e mensagem no WhatsApp)</small></span></label>
+      <div id="cAvCampos">
+        <label class="f">WhatsApp com DDD<input id="cWhats" type="tel" inputmode="tel" autocomplete="tel" placeholder="(41) 99999-9999" maxlength="16"></label>
+        <label class="f">E-mail <small style="font-weight:400">(opcional)</small><input id="cEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="seuemail@gmail.com"></label>
+      </div>
       <button class="primary" type="submit" id="btnCadastrar">Enviar cadastro</button>
       <button type="button" class="linkbtn" data-auth="fEntrar">Já tenho conta. <b>Entrar</b></button>
     </form>
@@ -329,6 +351,18 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
       <label class="f">Repita a nova senha<input id="tNova2" type="password" autocomplete="new-password"></label>
       <button class="primary" type="submit" id="btnTroca">Salvar nova senha</button>
       <button type="button" class="linkbtn" id="btnTrocaVoltar" hidden>Voltar</button>
+    </form>
+    <form id="fContato" class="auth" novalidate hidden>
+      <h1 style="font-size:22px">Avisos da sua escala</h1>
+      <p>Quer receber um lembrete quando estiver escalado(a)? Não é obrigatório: você escolhe.</p>
+      <label class="chk-av"><input type="checkbox" id="mAv" checked><span>Quero receber os avisos da minha escala <small>(lembrete por e-mail na véspera e mensagem no WhatsApp)</small></span></label>
+      <div id="mAvCampos">
+        <label class="f">WhatsApp com DDD<input id="mWhats" type="tel" inputmode="tel" autocomplete="tel" placeholder="(41) 99999-9999" maxlength="16"></label>
+        <label class="f">E-mail <small style="font-weight:400">(opcional)</small><input id="mEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="seuemail@gmail.com"></label>
+      </div>
+      <button class="primary" type="submit" id="btnContato">Salvar</button>
+      <button type="button" class="linkbtn" id="btnSemAviso">Não quero receber avisos</button>
+      <button type="button" class="linkbtn" id="btnContatoVoltar" hidden>Voltar</button>
     </form>
     <span class="status" id="lockStatus" role="status"></span>
   </section>
@@ -362,6 +396,7 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
     </button>
     <p class="hint-p" id="semPerm" hidden>Seu acesso ainda não tem nenhuma área liberada. Fale com o administrador.</p>
     <div class="row-btns" style="justify-content:center;gap:18px">
+      <button type="button" class="sair" id="btnMeusDados">Meus dados e avisos</button>
       <button type="button" class="sair" id="btnMinhaSenha">Trocar minha senha</button>
       <button type="button" class="sair" id="btnSair">Sair</button>
     </div>
@@ -505,6 +540,15 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
     <h1>Usuários</h1>
     <p class="sub">Cadastre pessoas, aprove pedidos e escolha o que cada uma pode usar.</p>
   </header>
+  <section class="card" id="lemCard">
+    <h2>Lembrete por e-mail na véspera <small>Todo dia, por volta das 9h, o app manda um e-mail para quem está escalado no dia seguinte (só para quem tem e-mail e quer receber avisos). É grátis.</small></h2>
+    <p id="lemInfo" class="hint-p">Carregando…</p>
+    <div class="row-btns">
+      <button type="button" class="primary" id="btnLemLigar" disabled>Ligar lembretes</button>
+      <button type="button" id="btnLemTeste" disabled>Mandar um teste para o meu e-mail</button>
+      <span class="status" id="lemStatus" role="status"></span>
+    </div>
+  </section>
   <section class="card" id="funCard">
     <h2>Funções dos helpers <small>O nome e as tarefas de cada função. É isso que o helper vê em “Minha escala”. Para um culto diferente, use “✨ Função especial” direto na escala.</small></h2>
     <div id="funLista"><span class="hint-p">Carregando…</span></div>
@@ -539,6 +583,8 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
       <label class="f">Nome completo<input id="nNome" autocapitalize="words"></label>
       <label class="f">Usuário<input id="nLogin" autocapitalize="none" spellcheck="false" placeholder="ex.: maria.silva"></label>
       <label class="f">Senha provisória<input id="nSenha" autocomplete="off" placeholder="a pessoa troca no 1º acesso"></label>
+      <label class="f">WhatsApp <small style="font-weight:400">(opcional)</small><input id="nWhats" type="tel" placeholder="(41) 99999-9999" maxlength="16"></label>
+      <label class="f">E-mail <small style="font-weight:400">(opcional)</small><input id="nEmail" type="email" autocapitalize="none" spellcheck="false"></label>
     </div>
     <div class="perm-box" id="nPerms"></div>
     <div class="row-btns"><button class="primary" type="button" id="btnNovoUsu">Cadastrar</button></div>
@@ -925,12 +971,12 @@ function go(tela){
   window.scrollTo(0,0);
   if (tela === "vis") visAbrir();
   if (tela === "esc") escAbrir();
-  if (tela === "adm") { admAbrir(); qrAbrir(); funAbrir(); }
+  if (tela === "adm") { admAbrir(); qrAbrir(); funAbrir(); lemAbrir(); }
   if (tela === "home") minhaCarregar();
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
 function lockMsg(msg, kind){ const s=$("lockStatus"); s.textContent=msg||""; s.className="status"+(kind?" "+kind:""); }
-function authTela(id){ ["fEntrar","fCadastro","fAdmin0","fTroca"].forEach(f => $(f).hidden = f !== id); lockMsg(""); const first=$(id).querySelector("input"); if(first) setTimeout(()=>first.focus(),50); }
+function authTela(id){ ["fEntrar","fCadastro","fAdmin0","fTroca","fContato","fRecuperar"].forEach(f => $(f).hidden = f !== id); lockMsg(""); const first=$(id).querySelector("input"); if(first) setTimeout(()=>first.focus(),50); }
 document.querySelectorAll("[data-auth]").forEach(b => b.onclick = () => authTela(b.dataset.auth));
 function mostrarLock(){ ["home","app","vis","esc","adm"].forEach(id=>$(id).hidden=true); $("lock").hidden=false; }
 function aplicarUsuario(u){
@@ -943,12 +989,48 @@ function aplicarUsuario(u){
   const share = pode("compartilhar");
   $("btnEscPdf").hidden = !share; $("btnEscZap").hidden = !share;
 }
+function abrirContato(voltar){
+  const u = EU || {};
+  $("mAv").checked = u.avisos !== "não"; $("mWhats").value = u.whats || ""; $("mEmail").value = u.email || "";
+  avCampos("m"); $("btnContatoVoltar").hidden = !voltar; $("btnSemAviso").hidden = !!voltar;
+  mostrarLock(); authTela("fContato");
+}
+function entrarHome(u){
+  if (u.trocarSenha){ $("tMsg").textContent = "Por segurança, troque a senha provisória por uma só sua."; $("btnTrocaVoltar").hidden = true; authTela("fTroca"); return; }
+  if (!u.avisos){ abrirContato(false); return; }
+  $("lock").hidden = true; go("home");
+}
 function logado(res){
   SENHA = res.token; try{ localStorage.setItem("refcToken", SENHA); }catch(_){}
   aplicarUsuario(res.usuario);
-  if (res.usuario.trocarSenha){ $("tMsg").textContent = "Por segurança, troque a senha provisória por uma só sua."; $("btnTrocaVoltar").hidden = true; authTela("fTroca"); return; }
-  $("lock").hidden = true; go("home");
+  entrarHome(res.usuario);
 }
+function avCampos(p){ $(p+"AvCampos").hidden = !$(p+"Av").checked; }
+function ligaMascaraWhats(el){ el.addEventListener("input", () => { let d = el.value.replace(/\D/g,"").slice(0,11); el.value = d.length > 6 ? "(" + d.slice(0,2) + ") " + d.slice(2, d.length-4) + "-" + d.slice(-4) : d.length > 2 ? "(" + d.slice(0,2) + ") " + d.slice(2) : d; }); }
+/* ---------- Lembretes por e-mail (administrador) ---------- */
+let LEM_ATIVO = false;
+function lemMsg(m,k){ const e=$("lemStatus"); e.textContent=m||""; e.className="status"+(k?" "+k:""); }
+function lemMostra(st){
+  LEM_ATIVO = !!st.ativo;
+  $("lemInfo").textContent = (st.ativo ? "✅ Lembretes LIGADOS." : "⏸️ Lembretes desligados.") + (st.ultimo ? " Último envio: " + st.ultimo + "." : "") + " E-mails que ainda podem ser enviados hoje: " + st.cota + ".";
+  $("btnLemLigar").textContent = st.ativo ? "Desligar lembretes" : "Ligar lembretes"; $("btnLemLigar").className = st.ativo ? "" : "primary";
+  $("btnLemLigar").disabled = false; $("btnLemTeste").disabled = false;
+}
+function lemAbrir(){
+  if (!pode("admin")) return;
+  google.script.run.withSuccessHandler(lemMostra).withFailureHandler(e => { $("lemInfo").textContent = ""; lemMsg(erroMsg(e),"err"); }).lembretesStatus(SENHA);
+}
+$("btnLemLigar").onclick = () => {
+  $("btnLemLigar").disabled = true; lemMsg(LEM_ATIVO ? "Desligando…" : "Ligando…");
+  google.script.run.withSuccessHandler(st => { lemMostra(st); lemMsg(st.ativo ? "✓ Pronto! Os lembretes vão sair todo dia por volta das 9h." : "✓ Lembretes desligados.","ok"); })
+    .withFailureHandler(e => { $("btnLemLigar").disabled = false; lemMsg(erroMsg(e),"err"); }).lembretesLigar(SENHA, !LEM_ATIVO);
+};
+$("btnLemTeste").onclick = () => {
+  $("btnLemTeste").disabled = true; lemMsg("Enviando…");
+  google.script.run.withSuccessHandler(r => { $("btnLemTeste").disabled = false; lemMsg("✓ E-mail de teste enviado para " + r.para + ". Confira a caixa de entrada (e o spam).","ok"); })
+    .withFailureHandler(e => { $("btnLemTeste").disabled = false; lemMsg(erroMsg(e),"err"); }).lembreteTeste(SENHA);
+};
+
 /* ---------- Funções dos helpers (administrador) ---------- */
 function funMsg(m,k){ const e=$("funStatus"); e.textContent=m||""; e.className="status"+(k?" "+k:""); }
 function funItem(f){
@@ -1099,9 +1181,17 @@ $("fCadastro").addEventListener("submit", e => {
   e.preventDefault();
   if ($("cSenha").value !== $("cSenha2").value){ lockMsg("As duas senhas não estão iguais.","err"); return; }
   ocupado("btnCadastrar",true); lockMsg("Enviando…");
-  google.script.run.withSuccessHandler(() => { ocupado("btnCadastrar",false); ["cNome","cLogin","cSenha","cSenha2"].forEach(i=>$(i).value=""); authTela("fEntrar"); lockMsg("✓ Cadastro enviado! Quando o administrador liberar, entre com seu usuário e senha.","ok"); })
+  google.script.run.withSuccessHandler(() => { ocupado("btnCadastrar",false); ["cNome","cLogin","cSenha","cSenha2","cWhats","cEmail"].forEach(i=>$(i).value=""); authTela("fEntrar"); lockMsg("✓ Cadastro enviado! Quando o administrador liberar, entre com seu usuário e senha.","ok"); })
     .withFailureHandler(err => { ocupado("btnCadastrar",false); lockMsg(erroMsg(err),"err"); })
-    .cadastrarSe($("cNome").value, $("cLogin").value, $("cSenha").value);
+    .cadastrarSe($("cNome").value, $("cLogin").value, $("cSenha").value, $("cAv").checked ? $("cWhats").value : "", $("cAv").checked ? $("cEmail").value : "", $("cAv").checked ? "sim" : "não");
+});
+$("fRecuperar").addEventListener("submit", e => {
+  e.preventDefault();
+  const id = $("rId").value.trim();
+  if (id.length < 3){ lockMsg("Digite o seu usuário ou o seu e-mail.","err"); return; }
+  ocupado("btnRecuperar",true); lockMsg("Enviando…");
+  google.script.run.withSuccessHandler(res => { ocupado("btnRecuperar",false); $("aLogin").value = id.indexOf("@") < 0 ? id : ""; $("rId").value = ""; authTela("fEntrar"); lockMsg("✓ " + res.msg, "ok"); })
+    .withFailureHandler(err => { ocupado("btnRecuperar",false); lockMsg(erroMsg(err),"err"); }).recuperarSenha(id);
 });
 $("fAdmin0").addEventListener("submit", e => {
   e.preventDefault(); ocupado("btnAdmin0",true); lockMsg("Criando…");
@@ -1113,11 +1203,25 @@ $("fTroca").addEventListener("submit", e => {
   e.preventDefault();
   if ($("tNova").value !== $("tNova2").value){ lockMsg("As duas senhas novas não estão iguais.","err"); return; }
   ocupado("btnTroca",true); lockMsg("Salvando…");
-  google.script.run.withSuccessHandler(u => { ocupado("btnTroca",false); ["tAtual","tNova","tNova2"].forEach(i=>$(i).value=""); aplicarUsuario(u); $("lock").hidden = true; go("home"); })
+  google.script.run.withSuccessHandler(u => { ocupado("btnTroca",false); ["tAtual","tNova","tNova2"].forEach(i=>$(i).value=""); aplicarUsuario(u); entrarHome(u); })
     .withFailureHandler(err => { ocupado("btnTroca",false); lockMsg(erroMsg(err),"err"); })
     .trocarMinhaSenha(SENHA, $("tAtual").value, $("tNova").value);
 });
 $("btnTrocaVoltar").onclick = () => { $("lock").hidden = true; go("home"); };
+["c","m"].forEach(p => { $(p+"Av").addEventListener("change", () => avCampos(p)); ligaMascaraWhats($(p+"Whats")); });
+$("fCadastro").addEventListener("submit", e => {
+  if ($("cAv").checked && !$("cWhats").value.trim() && !$("cEmail").value.trim()){ e.stopImmediatePropagation(); e.preventDefault(); lockMsg("Para receber avisos, escreva o WhatsApp ou o e-mail. Se não quiser, desmarque a opção.","err"); }
+}, true);
+function salvarContato(quer){
+  ocupado("btnContato",true); lockMsg("Salvando…");
+  google.script.run.withSuccessHandler(u => { ocupado("btnContato",false); aplicarUsuario(u); $("lock").hidden = true; go("home"); })
+    .withFailureHandler(err => { ocupado("btnContato",false); lockMsg(erroMsg(err),"err"); })
+    .meusContatos(SENHA, quer ? $("mWhats").value : $("mWhats").value, quer ? $("mEmail").value : $("mEmail").value, quer ? "sim" : "não");
+}
+$("fContato").addEventListener("submit", e => { e.preventDefault(); salvarContato($("mAv").checked); });
+$("btnSemAviso").onclick = () => { $("mAv").checked = false; salvarContato(false); };
+$("btnContatoVoltar").onclick = () => { $("lock").hidden = true; go("home"); };
+$("btnMeusDados").onclick = () => abrirContato(true);
 $("btnMinhaSenha").onclick = () => { $("tMsg").textContent = "Escolha uma nova senha."; $("btnTrocaVoltar").hidden = false; mostrarLock(); authTela("fTroca"); };
 $("btnSair").onclick = () => {
   const t = SENHA; SENHA = ""; EU = null; try{ localStorage.removeItem("refcToken"); }catch(_){}
@@ -1131,7 +1235,7 @@ $("btnSair").onclick = () => {
     .withSuccessHandler(est => { lockMsg(""); authTela(est.temUsuarios ? "fEntrar" : "fAdmin0"); })
     .withFailureHandler(err => lockMsg(erroMsg(err),"err")).estadoSistema();
   if (!SENHA){ semSessao(); return; }
-  google.script.run.withSuccessHandler(u => { lockMsg(""); aplicarUsuario(u); if (u.trocarSenha){ authTela("fTroca"); return; } $("lock").hidden = true; go("home"); })
+  google.script.run.withSuccessHandler(u => { lockMsg(""); aplicarUsuario(u); entrarHome(u); })
     .withFailureHandler(() => { SENHA=""; try{ localStorage.removeItem("refcToken"); }catch(_){} semSessao(); }).eu(SENHA);
 })();
 
@@ -1156,11 +1260,18 @@ function admRender(){
     const sit=document.createElement("span"); sit.className="sit "+(pend?"pend":u.situacao); sit.textContent=u.situacao;
     top.append(nm,sit);
     const pb=document.createElement("div"); pb.className="perm-box"; permBox(pb, u.perms);
+    const ct=document.createElement("div"); ct.className="ct";
+    const campo=(lab, el)=>{ const l=document.createElement("label"); l.append(lab, el); ct.appendChild(l); return el; };
+    const iw=campo("WhatsApp", Object.assign(document.createElement("input"),{type:"tel",value:u.whats||"",placeholder:"(41) 99999-9999"})); ligaMascaraWhats(iw);
+    const ie=campo("E-mail", Object.assign(document.createElement("input"),{type:"email",value:u.email||"",placeholder:"opcional"}));
+    const ia=campo("Avisos da escala", document.createElement("select"));
+    [["","Ainda não respondeu"],["sim","Quer receber"],["não","Não quer receber"]].forEach(([v,t])=>ia.appendChild(new Option(t,v))); ia.value=u.avisos||"";
+    card.__ct = () => ({ whats: iw.value, email: ie.value, avisos: ia.value });
     const ac=document.createElement("div"); ac.className="acesso"; ac.textContent = u.acesso ? "Último acesso: " + u.acesso : "Ainda não entrou no app";
     const bt=document.createElement("div"); bt.className="row-btns";
     const mk=(txt,cls,fn)=>{ const x=document.createElement("button"); x.type="button"; x.textContent=txt; if(cls) x.className=cls; x.onclick=fn; bt.appendChild(x); return x; };
-    if (pend) mk("Aprovar e liberar","primary",()=>admSalvar(u, permsDe(pb), "Ativo"));
-    else mk("Salvar permissões","primary",()=>admSalvar(u, permsDe(pb), u.situacao));
+    if (pend) mk("Aprovar e liberar","primary",()=>admSalvar(u, permsDe(pb), "Ativo", card.__ct()));
+    else mk("Salvar","primary",()=>admSalvar(u, permsDe(pb), u.situacao, card.__ct()));
     if (u.situacao==="Ativo") mk("Desativar","",()=>admSalvar(u, permsDe(pb), "Desativado"));
     if (u.situacao==="Desativado") mk("Reativar","",()=>admSalvar(u, permsDe(pb), "Ativo"));
     if (pend) mk("Recusar","",()=>admSalvar(u, [], "Desativado"));
@@ -1170,27 +1281,27 @@ function admRender(){
       google.script.run.withSuccessHandler(l=>{ admLista=l; admRender(); admMsg("✓ Nova senha provisória de " + u.nome + ": " + nova + "  — passe para a pessoa. Ela vai criar uma senha nova ao entrar.","ok"); })
         .withFailureHandler(err=>admMsg(erroMsg(err),"err")).redefinirSenha(SENHA, u.login, nova);
     });
-    card.append(top,pb,ac,bt); box.appendChild(card);
+    card.append(top,pb,ct,ac,bt); box.appendChild(card);
   });
   if (!admLista.length) box.innerHTML='<p class="hint-p">Nenhum usuário ainda.</p>';
 }
-function admSalvar(u, perms, situacao){
+function admSalvar(u, perms, situacao, contatos){
   admMsg("Salvando…");
   google.script.run.withSuccessHandler(l=>{ admLista=l; admRender(); admMsg("✓ " + u.nome + ": alterações salvas.","ok"); if (u.login===EU.login) google.script.run.withSuccessHandler(aplicarUsuario).eu(SENHA); })
     .withFailureHandler(err=>admMsg(erroMsg(err),"err"))
-    .salvarUsuario(SENHA, {login:u.login, nome:u.nome, perms, situacao});
+    .salvarUsuario(SENHA, Object.assign({login:u.login, nome:u.nome, perms, situacao}, contatos || {}));
 }
 let admIniciado=false;
 function admAbrir(){
-  if (!admIniciado){ admIniciado=true; permBox($("nPerms"), ["escala"], "np_"); }
+  if (!admIniciado){ admIniciado=true; permBox($("nPerms"), ["escala"], "np_"); ligaMascaraWhats($("nWhats")); }
   admMsg("Carregando…");
   google.script.run.withSuccessHandler(l=>{ admLista=l; admRender(); admMsg(""); }).withFailureHandler(err=>admMsg(erroMsg(err),"err")).listarUsuarios(SENHA);
 }
 $("btnNovoUsu").onclick = () => {
-  const d = { nome:$("nNome").value, login:$("nLogin").value, senha:$("nSenha").value, perms: permsDe($("nPerms")) };
+  const d = { nome:$("nNome").value, login:$("nLogin").value, senha:$("nSenha").value, perms: permsDe($("nPerms")), whats:$("nWhats").value, email:$("nEmail").value };
   if (!d.nome.trim() || !d.login.trim() || !d.senha){ admMsg("Preencha nome, usuário e senha provisória.","err"); return; }
   $("btnNovoUsu").disabled=true; admMsg("Cadastrando…");
-  google.script.run.withSuccessHandler(l=>{ $("btnNovoUsu").disabled=false; admLista=l; admRender(); admMsg("✓ " + d.nome.trim() + " cadastrado(a). Passe o usuário “" + d.login.trim().toLowerCase() + "” e a senha provisória para a pessoa.","ok"); ["nNome","nLogin","nSenha"].forEach(i=>$(i).value=""); })
+  google.script.run.withSuccessHandler(l=>{ $("btnNovoUsu").disabled=false; admLista=l; admRender(); admMsg("✓ " + d.nome.trim() + " cadastrado(a). Passe o usuário “" + d.login.trim().toLowerCase() + "” e a senha provisória para a pessoa.","ok"); ["nNome","nLogin","nSenha","nWhats","nEmail"].forEach(i=>$(i).value=""); })
     .withFailureHandler(err=>{ $("btnNovoUsu").disabled=false; admMsg(erroMsg(err),"err"); }).criarUsuario(SENHA, d);
 };
 
@@ -1495,7 +1606,7 @@ $("btnVisBaixar").onclick = () => {
 /* =================== ESCALA =================== */
 const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const VAGAS = 4, VAGAS_MAX = 20;
-let escYm = "", escCultos = [], escSlots = {}, escDet = {}, escAvisos = {}, escPessoas = [], escFuncoes = [], escPodeEscrever = false, escFora = [], escIniciado = false, escCarregando = false;
+let escYm = "", escCultos = [], escSlots = {}, escDet = {}, escAvisos = {}, escPessoas = [], escFuncoes = [], escPodeEscrever = false, escPodeAvisar = false, escFora = [], escIniciado = false, escCarregando = false;
 const pad2 = n => String(n).padStart(2,"0");
 function cultosDoMes(ym){
   const [y,m] = ym.split("-").map(Number); const out = [];
@@ -1581,7 +1692,26 @@ function escRender(){
       sp.addEventListener("change", () => { if (!sp.value) sf.value = ""; marca(); if (sp.value === "x:") livre.focus(); });
       sf.addEventListener("change", () => { marca(); if (sf.value === "esp") en.focus(); });
       [livre, en, ea].forEach(i => i.addEventListener("input", marca));
-      el.append(sp, sf, livre, esp); marca();
+      const zap = document.createElement("button"); zap.type = "button"; zap.className = "esc-zap"; zap.hidden = true;
+      zap.textContent = "📲 Avisar no WhatsApp";
+      const zapAtual = () => { const lg = sp.value.indexOf("u:") === 0 ? sp.value.slice(2) : ""; const p = lg && escPessoas.find(x => x.login === lg); return p && p.whats ? p : null; };
+      const zapMostra = () => { zap.hidden = !(escPodeAvisar && zapAtual() && !el.classList.contains("mudou") && escSlots[k]); };
+      zap.onclick = () => {
+        const p = zapAtual(); if (!p) return;
+        const dd = escDet[k] || {}, f = dd.funcao === "esp" ? { nome: dd.espNome, atribuicoes: limpaAtrib(dd.espAtrib).split("\n").filter(Boolean), esp:true } : escFuncoes.find(x => x.n === dd.funcao);
+        const av = escAvisos[c.iso + "|" + c.hora];
+        let txt = "Olá, " + p.nome.split(" ")[0] + "! 🙌\nVocê está escalado(a) para servir como *Helper* na 54ª IEQ:\n\n📅 *" + c.dia + ", " + d + "/" + m + " às " + horaTxt(c.hora) + "*\n";
+        if (f) txt += "🔹 " + (f.esp ? "Função especial: " + f.nome : "Função " + f.n + " – " + f.nome) + "\n";
+        if (av) txt += "📝 " + av + "\n";
+        if (f && f.atribuicoes && f.atribuicoes.length) txt += "\n*O que fazer:*\n• " + f.atribuicoes.join("\n• ") + "\n";
+        txt += "\nVeja tudo no app: https://helpers54ieq-boop.github.io/relatorio-culto/\nSe não puder ir, avise o seu diretor. Deus abençoe! 🙏";
+        const num = "55" + String(p.whats).replace(/\D/g, "");
+        const a = document.createElement("a"); a.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(txt); a.target = "_blank"; a.rel = "noopener";
+        document.body.appendChild(a); a.click(); a.remove();
+      };
+      const marcaOrig = marca;
+      el.append(sp, sf, livre, esp, zap); marca(); zapMostra();
+      [sp, sf, livre, en, ea].forEach(i => i.addEventListener("input", zapMostra)); [sp, sf].forEach(i => i.addEventListener("change", zapMostra));
       vg.insertBefore(el, mais);
       if (n >= VAGAS_MAX) mais.hidden = true;
       return sp;
@@ -1637,7 +1767,7 @@ $("btnEscFora").onclick = () => escMarcarFora($("escForaNome").value, true);
 $("escForaNome").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); escMarcarFora($("escForaNome").value, true); } });
 function escNomesLista(nomes){ const dl=$("escNomes"); dl.textContent=""; (nomes||[]).forEach(n=>{ const o=document.createElement("option"); o.value=n; dl.appendChild(o); }); }
 function escAplica(res){
-  escSlots = res.slots || {}; escDet = res.det || {}; escAvisos = res.avisos || {}; escFora = res.fora || []; escPodeEscrever = !!res.podeEscrever;
+  escSlots = res.slots || {}; escDet = res.det || {}; escAvisos = res.avisos || {}; escFora = res.fora || []; escPodeEscrever = !!res.podeEscrever; escPodeAvisar = !!res.podeAvisar;
   if (res.pessoas) escPessoas = res.pessoas; if (res.funcoes) escFuncoes = res.funcoes;
   escNomesLista(res.nomes); escRender(); escForaRender();
 }
