@@ -69,6 +69,8 @@ h2 small{font-family:var(--body);text-transform:none;letter-spacing:0;font-weigh
 .total-box label b{font-family:var(--display);font-size:17px}
 .total-box small{color:#c7d2ea;font-size:12.5px;font-weight:400}
 .total-box input{flex:none;width:88px;font-family:var(--display);font-size:28px;font-weight:800;text-align:right;color:#fff;background:transparent;border:0;border-bottom:2px solid #f2b705;border-radius:0;padding:2px 4px;pointer-events:none}
+.tipo-det{margin-top:10px;padding:12px 14px;border-radius:8px;background:color-mix(in srgb,var(--accent) 7%,transparent);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent)}
+.tipo-det .f{margin-top:0;max-width:420px}
 .cri-box{margin-top:14px;padding:14px 16px;border:1.5px dashed var(--line);border-radius:8px}
 .cri-box .f{margin-top:12px;max-width:260px}
 .grid.two{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
@@ -435,13 +437,14 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
     <section class="card">
       <h2>Estatística</h2>
       <div class="grid">
+        <label class="f">Nave central (pessoas)<input id="naveCentral" inputmode="numeric" class="num"></label>
         <label class="f">Visitantes<input id="visitantes" inputmode="numeric" class="num"></label>
         <label class="f">Helpers em serviço<input id="diaconosServico" inputmode="numeric" class="num"></label>
         <label class="f">Ministério Infantil (participantes)<input id="infantil" inputmode="numeric" class="num"></label>
         <label class="f">Ministério de Adolescentes (participantes)<input id="adolescentes" inputmode="numeric" class="num"></label>
       </div>
       <div class="total-box">
-        <label for="totalPresentes"><b>👥 Total de presentes</b><small>Soma automática: visitantes + helpers + Ministério Infantil + Adolescentes</small></label>
+        <label for="totalPresentes"><b>👥 Total de presentes</b><small>Soma automática: nave central + visitantes + helpers + Ministério Infantil + Adolescentes</small></label>
         <input id="totalPresentes" class="num" readonly tabindex="-1" aria-readonly="true" placeholder="0">
       </div>
       <div class="cri-box">
@@ -459,6 +462,17 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
         <label class="opt"><input type="radio" name="tipoCulto" value="Evento Especial"><span>🎉 Evento Especial</span></label>
         <label class="opt"><input type="radio" name="tipoCulto" value="Feriado"><span>📅 Feriado</span></label>
       </fieldset>
+      <div class="tipo-det" id="tdEvento" hidden>
+        <label class="f">Qual é o nome do evento?<input id="eventoNome" maxlength="80" placeholder="Ex.: Cantata de Natal"></label>
+      </div>
+      <div class="tipo-det" id="tdFeriado" hidden>
+        <label class="f">Qual é o feriado?<input id="feriadoNome" maxlength="80" placeholder="Ex.: Proclamação da República"></label>
+        <fieldset class="opts" style="margin-top:12px">
+          <legend>É feriado emendado (feriadão)?</legend>
+          <label class="opt"><input type="radio" name="feriadoEmendado" value="Sim"><span>Sim</span></label>
+          <label class="opt"><input type="radio" name="feriadoEmendado" value="Não"><span>Não</span></label>
+        </fieldset>
+      </div>
       <fieldset class="opts">
         <legend>Como está o tempo? <small>pode marcar mais de um</small></legend>
         <label class="opt"><input type="checkbox" name="clima" value="Chovendo"><span>🌧️ Chovendo</span></label>
@@ -721,7 +735,7 @@ let nDz = 0;
 const DIAS = ["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
 const PASTORES = ["Pr. Jairo Joao Taporosky Junior","Pra. Barbara C. H. Taporosky","Pr. Carlos Alberto dos Santos","Pra. Cláudia Maia","Pra. Edna Glir","Pra. Edina Farias de Oliveira","Pra. Eleni Freitas","Pr. Enzo Romeu Lodovico Junior","Pra. Hilda de Fátima Hanauer","Pr. Leonardo Sambay","Pr. Luiz Carlos Rodrigues de Freitas","Pr. Nilton Monteiro","Pr. Robson Toledo dos Santos","Pra. Thais Rodrigues"];
 const N_OX = 2;
-const FIELDS = ["data","diaSemana","horario","visitantes","diaconosServico","criancas","totalPresentes","infantil","adolescentes","pregador","ofertasGerais","outrasEntradas"];
+const FIELDS = ["data","diaSemana","horario","naveCentral","visitantes","diaconosServico","criancas","totalPresentes","infantil","adolescentes","pregador","ofertasGerais","outrasEntradas"];
 let editingId = null;
 
 /* ---------- quadros de assinatura (toque / mouse) ---------- */
@@ -816,6 +830,11 @@ function collect(comAssinaturas){
   r.pastores = PASTORES.map((nome,i) => ({nome, presente:$("ps"+i).checked}));
   for (let i=0;i<N_OX;i++) r.pastores.push({nome:$("ox"+i).value.trim(), presente:$("ox"+i+"chk").checked, outro:true});
   r.tipoCulto = (document.querySelector('input[name="tipoCulto"]:checked')||{}).value || "";
+  const radio = n => (document.querySelector('input[name="' + n + '"]:checked')||{}).value || "";
+  const ev = r.tipoCulto === "Culto com evento especial" || r.tipoCulto === "Evento Especial";
+  r.eventoNome = ev ? $("eventoNome").value.trim() : "";
+  r.feriadoNome = r.tipoCulto === "Feriado" ? $("feriadoNome").value.trim() : "";
+  r.feriadoEmendado = r.tipoCulto === "Feriado" ? radio("feriadoEmendado") : "";
   r.clima = [...document.querySelectorAll('input[name="clima"]:checked')].map(x=>x.value);
   r.dizimistas = [];
   for (let i=0;i<nDz;i++) r.dizimistas.push({nome:$("dzNome"+i).value.trim(),valor:$("dzValor"+i).value.trim()});
@@ -834,7 +853,7 @@ function totals(r){
 }
 function intN(v){ return parseInt(String(v||"").replace(/\D/g,""),10) || 0; }
 function recalc(){
-  const partes = ["visitantes","diaconosServico","infantil","adolescentes"];
+  const partes = ["naveCentral","visitantes","diaconosServico","infantil","adolescentes"];
   const algum = partes.some(id => $(id).value.trim() !== "");
   $("totalPresentes").value = algum ? String(partes.reduce((s,id) => s + intN($(id).value), 0)) : "";
   const r = collect();
@@ -856,6 +875,9 @@ function fill(r){
   $("criQtdBox").hidden = !(intN(cq) > 0);
   const tc = (!r.tipoCulto || r.tipoCulto === "Culto normal") ? "Culto Regular" : r.tipoCulto;
   document.querySelectorAll('input[name="tipoCulto"]').forEach(x => x.checked = x.value === tc);
+  $("eventoNome").value = r.eventoNome || ""; $("feriadoNome").value = r.feriadoNome || "";
+  document.querySelectorAll('input[name="feriadoEmendado"]').forEach(x => x.checked = x.value === r.feriadoEmendado);
+  tipoDet();
   const cl = r.clima || [];
   document.querySelectorAll('input[name="clima"]').forEach(x => x.checked = cl.indexOf(x.value) >= 0);
   recalc();
@@ -873,6 +895,26 @@ $("form").addEventListener("input", e => {
   recalc();
 });
 $("form").addEventListener("submit", e => e.preventDefault());
+function tipoDet(){
+  const tc = (document.querySelector('input[name="tipoCulto"]:checked')||{}).value || "";
+  $("tdEvento").hidden = !(tc === "Culto com evento especial" || tc === "Evento Especial");
+  $("tdFeriado").hidden = tc !== "Feriado";
+}
+document.querySelectorAll('input[name="tipoCulto"]').forEach(x => x.addEventListener("change", () => {
+  tipoDet();
+  if (x.checked && x.name === "tipoCulto"){ if (!$("tdEvento").hidden) $("eventoNome").focus(); else if (!$("tdFeriado").hidden) $("feriadoNome").focus(); }
+}));
+/** Texto completo do tipo de culto (PDF). */
+function tipoTexto(r){
+  let t = r.tipoCulto || "";
+  if (r.eventoNome) t += ": " + r.eventoNome;
+  if (r.tipoCulto === "Feriado"){
+    if (r.feriadoNome) t += ": " + r.feriadoNome;
+    if (r.feriadoEmendado === "Sim") t += " (feriado emendado)";
+    else if (r.feriadoEmendado === "Não") t += " (não emendado)";
+  }
+  return t;
+}
 document.querySelectorAll('input[name="teveCriancas"]').forEach(x => x.addEventListener("change", () => {
   if (!x.checked) return;
   if (x.value === "Sim"){ $("criQtdBox").hidden = false; if ($("criancas").value === "0") $("criancas").value = ""; $("criancas").focus(); }
@@ -902,10 +944,11 @@ function makePdf(r){
   // Estatística
   let y=38; const cw=W/4, rh=9;
   const cell=(c,row,lab,v,span=1)=>{ const x=L+c*cw, yy=y+row*rh; box(x,yy,cw*span,rh); if(lab) t(lab,x+1,yy+3,{s:6.5}); if(v!==undefined) val(v,x+cw*span-2,yy+7.5,{a:"right",b:1}); };
-  cell(0,0,"Dia da semana",r.diaSemana); cell(1,0,"Horário",r.horario); cell(2,0,"Visitantes",r.visitantes); cell(3,0,"Total de presentes",r.totalPresentes);
+  cell(0,0,"Dia da semana",r.diaSemana); cell(1,0,"Horário",r.horario); cell(2,0,"Nave central",r.naveCentral); cell(3,0,"Visitantes",r.visitantes);
   cell(0,1,"Ministério Infantil",r.infantil); cell(1,1,"Ministério de Adolescentes",r.adolescentes); cell(2,1,"Helpers em serviço",r.diaconosServico); cell(3,1,"Crianças apresentadas",r.criancas);
-  cell(0,2,"Este culto é",r.tipoCulto||"",2); cell(2,2,"Como estava o tempo",(r.clima||[]).join(", ")||"–",2);
-  y+=3*rh;
+  cell(0,2,"Total de presentes",r.totalPresentes); cell(1,2,"Como estava o tempo",(r.clima||[]).join(", ")||"–",3);
+  cell(0,3,"Este culto é",tipoTexto(r)||"",4);
+  y+=4*rh;
 
   // Pastores / visitas
   box(L,y,W/2,5); box(L+W/2,y,W/2,5); t("Pastores presentes",L+W/4,y+3.6,{b:1,a:"center"}); y+=5;
@@ -1704,7 +1747,7 @@ function escRender(){
         if (f) txt += "🔹 " + (f.esp ? "Função especial: " + f.nome : "Função " + f.n + " – " + f.nome) + "\n";
         if (av) txt += "📝 " + av + "\n";
         if (f && f.atribuicoes && f.atribuicoes.length) txt += "\n*O que fazer:*\n• " + f.atribuicoes.join("\n• ") + "\n";
-        txt += "\nVeja tudo no app: https://helpers54ieq-boop.github.io/relatorio-culto/\nSe não puder ir, avise o seu diretor. Deus abençoe! 🙏";
+        txt += "\nVeja tudo no app: https://helpers54ieq-boop.github.io/relatorio-culto/\nSe não puder ir, avise o seu coordenador. Deus abençoe! 🙏";
         const num = "55" + String(p.whats).replace(/\D/g, "");
         const a = document.createElement("a"); a.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(txt); a.target = "_blank"; a.rel = "noopener";
         document.body.appendChild(a); a.click(); a.remove();
