@@ -397,7 +397,11 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
       <button type="button" class="linkbtn" id="btnTrocaVoltar" hidden>Voltar</button>
     </form>
     <form id="fContato" class="auth" novalidate hidden>
-      <h1 style="font-size:22px">Avisos da sua escala</h1>
+      <h1 style="font-size:22px" id="mTitulo">Avisos da sua escala</h1>
+      <div id="mNomeBox" hidden>
+        <label class="f">Seu nome completo<input id="mNome" autocomplete="name" autocapitalize="words" maxlength="60" placeholder="Nome e sobrenome"></label>
+        <p style="margin:6px 0 18px;font-size:13px;color:var(--muted)">Se o seu nome saiu errado ou faltou o sobrenome, corrija aqui. Ele aparece na escala e na lista de helpers do relatório.</p>
+      </div>
       <p>Quer receber um lembrete quando estiver escalado(a)? Não é obrigatório: você escolhe.</p>
       <label class="chk-av"><input type="checkbox" id="mAv" checked><span>Quero receber os avisos da minha escala <small>(lembrete por e-mail na véspera e mensagem no WhatsApp)</small></span></label>
       <div id="mAvCampos">
@@ -1233,6 +1237,8 @@ function aplicarUsuario(u){
 function abrirContato(voltar){
   const u = EU || {};
   $("mAv").checked = u.avisos !== "não"; $("mWhats").value = u.whats || ""; $("mEmail").value = u.email || "";
+  $("mNome").value = u.nome || ""; $("mNomeBox").hidden = !voltar;
+  $("mTitulo").textContent = voltar ? "Meus dados" : "Avisos da sua escala";
   avCampos("m"); $("btnContatoVoltar").hidden = !voltar; $("btnSemAviso").hidden = !!voltar;
   mostrarLock(); authTela("fContato");
 }
@@ -1623,7 +1629,7 @@ function salvarContato(quer){
   ocupado("btnContato",true); lockMsg("Salvando…");
   google.script.run.withSuccessHandler(u => { ocupado("btnContato",false); aplicarUsuario(u); $("lock").hidden = true; go("home"); })
     .withFailureHandler(err => { ocupado("btnContato",false); lockMsg(erroMsg(err),"err"); })
-    .meusContatos(SENHA, quer ? $("mWhats").value : $("mWhats").value, quer ? $("mEmail").value : $("mEmail").value, quer ? "sim" : "não");
+    .meusContatos(SENHA, $("mWhats").value, $("mEmail").value, quer ? "sim" : "não", $("mNomeBox").hidden ? null : $("mNome").value);
 }
 $("fContato").addEventListener("submit", e => { e.preventDefault(); salvarContato($("mAv").checked); });
 $("btnSemAviso").onclick = () => { $("mAv").checked = false; salvarContato(false); };
