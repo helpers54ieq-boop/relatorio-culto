@@ -33,8 +33,8 @@ input[aria-invalid=true]{border-color:var(--err)}
 .row2 label.f{margin-top:16px}
 fieldset{border:0;padding:0;margin:20px 0 0}
 legend{font-weight:600;font-size:16px;padding:0;margin-bottom:8px}
-.seg{display:flex;gap:10px}
-.seg label{flex:1;position:relative}
+.seg{display:flex;gap:10px;flex-wrap:wrap}
+.seg label{flex:1 1 120px;position:relative}
 .seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
 .seg span{display:block;text-align:center;padding:13px 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--field);font-weight:600}
 .seg input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -83,6 +83,10 @@ button.sec{display:block;width:100%;margin-top:12px;font:inherit;font-weight:600
     </div>
     <label class="f">Cidade<input id="cidade" autocapitalize="words" maxlength="80" value="Curitiba"></label>
 
+    <fieldset id="cultoBox" hidden>
+      <legend>Em qual culto você está? <span class="req">*</span></legend>
+      <div class="seg" id="cultoOpcoes"></div>
+    </fieldset>
     <fieldset>
       <legend>Podemos entrar em contato com você? <span class="req">*</span></legend>
       <div class="seg">
@@ -128,7 +132,20 @@ function aparelho(){
 }
 function invalido(){ $("ficha").hidden = true; $("obrigado").hidden = true; $("invalido").hidden = false; }
 if (!CODIGO) invalido();
-else api("fichaVisitanteValida", [CODIGO]).then(r => { if (!r.ok) invalido(); }).catch(() => {});
+else api("fichaVisitanteValida", [CODIGO]).then(r => {
+  if (!r.ok) return invalido();
+  const cs = r.cultos || [];
+  if (cs.length > 1){
+    const box = $("cultoOpcoes"); box.textContent = "";
+    cs.forEach(c => {
+      const l = document.createElement("label"), i = document.createElement("input"), sp = document.createElement("span");
+      i.type = "radio"; i.name = "culto"; i.value = c.hora; i.checked = c.hora === r.sugerido;
+      sp.textContent = c.hora.replace(":00", "h").replace(/^(\d{2}):(\d{2})$/, "$1h$2") + (c.nome ? " · " + c.nome : "");
+      l.append(i, sp); box.appendChild(l);
+    });
+    $("cultoBox").hidden = false;
+  }
+}).catch(() => {});
 
 document.querySelectorAll('input[name="contato"]').forEach(r => r.addEventListener("change", () => {
   $("whatsBox").hidden = r.value !== "Sim" || !r.checked; if (r.value === "Sim" && r.checked) $("whats").focus();
@@ -152,7 +169,8 @@ $("ficha").addEventListener("submit", e => {
   if (contato === "Sim" && (whats.length < 10 || whats.length > 11)){ $("whats").setAttribute("aria-invalid","true"); $("whats").focus(); return msg("Escreva o WhatsApp com DDD, por exemplo (41) 99999-9999.", true); }
   if (!$("aceite").checked) return msg("Para enviar, marque o quadrinho sobre o uso dos seus dados.", true);
   const v = { nome, idade: $("idade").value, bairro: $("bairro").value.trim(), cidade: $("cidade").value.trim(),
-    contato, whats: contato === "Sim" ? whats : "", aceite: true, site: $("site").value };
+    contato, whats: contato === "Sim" ? whats : "", aceite: true, site: $("site").value,
+    horario: (document.querySelector('input[name="culto"]:checked') || {}).value || "" };
   $("enviar").disabled = true; $("enviar").textContent = "Enviando…";
   api("enviarFichaVisitante", [CODIGO, v, aparelho()]).then(r => {
     const primeiro = (r.nome || nome).split(" ")[0];
@@ -165,7 +183,9 @@ $("ficha").addEventListener("submit", e => {
   }).finally(() => { $("enviar").disabled = false; $("enviar").textContent = "Enviar minha ficha"; });
 });
 $("outra").addEventListener("click", () => {
-  $("ficha").reset(); $("cidade").value = "Curitiba"; $("whatsBox").hidden = true; msg("");
+  const culto = (document.querySelector('input[name="culto"]:checked') || {}).value;
+  $("ficha").reset(); $("cidade").value = "Curitiba";
+  if (culto) document.querySelectorAll('input[name="culto"]').forEach(i => i.checked = i.value === culto); $("whatsBox").hidden = true; msg("");
   $("obrigado").hidden = true; $("ficha").hidden = false; window.scrollTo(0, 0); $("nome").focus();
 });
 </script>

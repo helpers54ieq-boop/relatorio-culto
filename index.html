@@ -69,6 +69,14 @@ h2 small{font-family:var(--body);text-transform:none;letter-spacing:0;font-weigh
 .total-box label b{font-family:var(--display);font-size:17px}
 .total-box small{color:#c7d2ea;font-size:12.5px;font-weight:400}
 .total-box input{flex:none;width:88px;font-family:var(--display);font-size:28px;font-weight:800;text-align:right;color:#fff;background:transparent;border:0;border-bottom:2px solid #f2b705;border-radius:0;padding:2px 4px;pointer-events:none}
+.ras-st{margin-top:8px;font-size:13.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ras-st.err{color:var(--red)}
+.ras-st button{font-size:13px;padding:5px 10px}
+.ras-box{border:2px solid #e07b00}
+.vis-auto{display:flex;gap:6px}
+.vis-auto input{flex:1;min-width:0;background:color-mix(in srgb,var(--accent) 6%,var(--field))}
+.vis-auto button{flex:none;padding:6px 10px;font-size:16px}
+.vis-culto{font-size:12.5px;color:var(--muted);margin-top:4px}
 .tipo-det{margin-top:10px;padding:12px 14px;border-radius:8px;background:color-mix(in srgb,var(--accent) 7%,transparent);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent)}
 .tipo-det .f{margin-top:0;max-width:420px}
 .cri-box{margin-top:14px;padding:14px 16px;border:1.5px dashed var(--line);border-radius:8px}
@@ -450,9 +458,15 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
     <h1>54ª Igreja do Evangelho Quadrangular</h1>
     <p class="sub">Rua Carmelo Greca Junior, 120 · Jardim Esmeralda · Xaxim · Curitiba‑PR · COD 2716</p>
     <p class="pastor">Pastor titular: <b>JAIRO JOAO TAPOROSKY JUNIOR</b> · Prontuário 33.753‑Pr</p>
+    <div class="ras-st" id="rasStatus" role="status" hidden></div>
     <button type="button" id="btnCorrigir" class="btn-corr" hidden>📋 Relatórios salvos · corrigir ou atualizar visitantes</button>
     <div class="editing" id="editing" hidden></div>
   </header>
+  <section class="card ras-box" id="rasBox" hidden>
+    <h2>Relatórios em andamento <small>Começados por alguém da equipe e ainda não salvos. Toque em Continuar para completar.</small></h2>
+    <div class="corr-list" id="rasLista"></div>
+    <div class="row-btns"><button type="button" id="btnRasNovo">Começar um relatório novo</button></div>
+  </section>
   <section class="card" id="corrBox" hidden>
     <h2>Relatórios salvos <small>🔄 Visitantes: conta as fichas do culto e atualiza o número no relatório e no PDF. ✏️ Corrigir: abre o relatório para mudar qualquer dado.</small></h2>
     <div class="corr-list" id="corrLista"><p class="hint-p">Carregando…</p></div>
@@ -474,13 +488,14 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
       <h2>Estatística</h2>
       <div class="grid">
         <label class="f">Nave central (pessoas)<input id="naveCentral" inputmode="numeric" class="num"></label>
-        <label class="f">Visitantes<input id="visitantes" inputmode="numeric" class="num"></label>
+        <label class="f">Visitantes <small style="font-weight:400">(automático, pelas fichas)</small>
+          <span class="vis-auto"><input id="visitantes" inputmode="numeric" class="num" readonly tabindex="-1" aria-readonly="true" placeholder="0"><button type="button" id="btnVisConta" title="Contar de novo as fichas de visitante" aria-label="Contar de novo as fichas de visitante">🔄</button></span></label>
         <label class="f">Helpers em serviço<input id="diaconosServico" inputmode="numeric" class="num"></label>
         <label class="f">Ministério Infantil (participantes)<input id="infantil" inputmode="numeric" class="num"></label>
         <label class="f">Ministério de Adolescentes (participantes)<input id="adolescentes" inputmode="numeric" class="num"></label>
       </div>
       <div class="total-box">
-        <label for="totalPresentes"><b>👥 Total de presentes</b><small>Soma automática: nave central + visitantes + helpers + Ministério Infantil + Adolescentes</small></label>
+        <label for="totalPresentes"><b>👥 Total de presentes</b><small>Soma automática: nave central + helpers + Ministério Infantil + Adolescentes (os visitantes já estão na nave)</small></label>
         <input id="totalPresentes" class="num" readonly tabindex="-1" aria-readonly="true" placeholder="0">
       </div>
       <div class="cri-box">
@@ -728,6 +743,8 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
           <option>Domingo</option><option>Quarta-feira</option><option>Sábado</option><option>Outro</option>
         </select></label>
       <label class="f" id="vDiaOutroBox" hidden><span>Qual culto? <span class="req">*</span></span><input id="vDiaOutro" placeholder="Ex.: Sexta-feira, Culto de jovens"></label>
+      <label class="f" id="vCultoBox" hidden><span>Culto <span class="req">*</span></span>
+        <select id="vCulto" style="font:inherit;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:4px;padding:8px 10px"></select></label>
     </div>
     <div class="grid two">
       <label class="f"><span>Nome completo <span class="req">*</span></span><input id="vNome" autocomplete="off" autocapitalize="words"></label>
@@ -824,9 +841,9 @@ function makePad(id, label){
   c.addEventListener("pointermove", e => { if(!drawing) return; e.preventDefault(); const p = pos(e);
     ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last = p;
     if (pad.empty){ pad.empty = false; hint.hidden = true; st.textContent = "✓ Assinado"; } });
-  const end = () => { drawing = false; };
+  const end = () => { if (drawing && window.rascunhoMudou) rascunhoMudou(); drawing = false; };
   c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end); c.addEventListener("pointerleave", end);
-  clr.onclick = () => pad.clear();
+  clr.onclick = () => { pad.clear(); if (window.rascunhoMudou) rascunhoMudou(); };
   PADS[id] = pad;
   return wrap;
 }
@@ -911,7 +928,7 @@ function totals(r){
 }
 function intN(v){ return parseInt(String(v||"").replace(/\D/g,""),10) || 0; }
 function recalc(){
-  const partes = ["naveCentral","visitantes","diaconosServico","infantil","adolescentes"];
+  const partes = ["naveCentral","diaconosServico","infantil","adolescentes"];
   const algum = partes.some(id => $(id).value.trim() !== "");
   $("totalPresentes").value = algum ? String(partes.reduce((s,id) => s + intN($(id).value), 0)) : "";
   const r = collect();
@@ -947,12 +964,94 @@ function blank(){
   $("data").value = iso; $("diaSemana").value = DIAS[today.getDay()];
   Object.values(PADS).forEach(p=>p.clear());
   editingId = null; $("editing").hidden = true; recalc();
+  clearTimeout(rasTimer); rasId = ""; rasVer = 0; if ($("rasStatus")) rasSt("");
 }
 $("form").addEventListener("input", e => {
   if (e.target.id==="data" && e.target.value){ const [y,m,d]=e.target.value.split("-").map(Number); $("diaSemana").value = DIAS[new Date(y,m-1,d).getDay()]; }
   recalc();
 });
 $("form").addEventListener("submit", e => e.preventDefault());
+/* ---------- Rascunho: o relatório em andamento fica salvo na planilha ---------- */
+let rasId = "", rasVer = 0, rasTimer = null, rasOcupado = false, rasDeNovo = false;
+function rasSt(html, err){ const e = $("rasStatus"); e.hidden = !html; e.className = "ras-st" + (err ? " err" : ""); e.innerHTML = html || ""; }
+function rascunhoMudou(){
+  if (editingId || !pode("relatorio") || $("app").hidden) return;
+  if (!$("data").value || !$("horario").value){ rasSt("💡 Preencha a data e o horário do culto para o rascunho ser guardado automaticamente."); return; }
+  clearTimeout(rasTimer); rasTimer = setTimeout(() => rasSalvar(false), 2500);
+  rasSt("✏️ Alterações ainda não guardadas…");
+}
+window.rascunhoMudou = rascunhoMudou;
+function rasSalvar(forcar){
+  if (rasOcupado){ rasDeNovo = true; return; }
+  if (editingId) return;
+  rasOcupado = true;
+  google.script.run.withSuccessHandler(res => {
+    rasOcupado = false;
+    if (res.conflito){
+      rasSt("⚠️ " + escH(res.atualizadoPor) + " mexeu neste relatório às " + escH(String(res.atualizadoEm).slice(-5)) + '. <button type="button" id="rasCarregar">Carregar a versão mais nova</button><button type="button" id="rasManter">Manter a minha</button>', true);
+      $("rasCarregar").onclick = () => rasAbrir(res.id);
+      $("rasManter").onclick = () => rasSalvar(true);
+      return;
+    }
+    rasId = res.id; rasVer = res.versao;
+    rasSt("☁️ Rascunho guardado às " + escH(String(res.atualizadoEm).slice(-5)) + ". Se fechar o app, é só abrir o relatório e tocar em Continuar. Outra pessoa da equipe também pode continuar.");
+    if (rasDeNovo){ rasDeNovo = false; rasSalvar(false); }
+  }).withFailureHandler(e => { rasOcupado = false; rasSt("⚠️ Não consegui guardar o rascunho agora (" + escH(erroMsg(e)) + "). Vou tentar de novo na próxima alteração.", true); })
+    .salvarRascunho(SENHA, rasId, collect(true), rasVer, !!forcar);
+}
+function rasListar(){
+  if (!pode("relatorio") || editingId || rasId) { $("rasBox").hidden = true; return; }
+  google.script.run.withSuccessHandler(lista => {
+    const box = $("rasLista"); box.textContent = "";
+    $("rasBox").hidden = !lista.length || !!rasId || !!editingId;
+    lista.forEach(it => {
+      const d = document.createElement("div"); d.className = "corr-item";
+      const t = document.createElement("div"); const b = document.createElement("b"); b.textContent = it.data + (it.hora ? " · " + horaTxt(it.hora) : "") + " · " + it.culto;
+      const sm = document.createElement("small"); sm.textContent = "Começado por " + it.por + " · última alteração " + it.atuEm + (it.atuPor && it.atuPor !== it.por ? " por " + it.atuPor : "");
+      t.append(b, sm);
+      const bts = document.createElement("div"); bts.className = "bts";
+      const bc = document.createElement("button"); bc.type = "button"; bc.className = "primary"; bc.textContent = "Continuar"; bc.onclick = () => rasAbrir(it.id);
+      const bd = document.createElement("button"); bd.type = "button"; bd.textContent = "Descartar";
+      bd.onclick = () => { if (!confirm("Descartar o relatório em andamento de " + it.data + "? Os dados preenchidos serão apagados.")) return;
+        google.script.run.withSuccessHandler(rasListar).withFailureHandler(e => setStatus(erroMsg(e),"err")).descartarRascunho(SENHA, it.id); };
+      bts.append(bc, bd); d.append(t, bts); box.appendChild(d);
+    });
+  }).listarRascunhos(SENHA);
+}
+function rasAbrir(id){
+  rasSt("Abrindo o relatório em andamento…");
+  google.script.run.withSuccessHandler(res => {
+    clearTimeout(rasTimer);
+    fill(res.r);
+    Object.values(PADS).forEach(p => p.clear());
+    (res.r.assDiaconos||[]).forEach((url,i) => { if (url && PADS["sigDc"+i]) PADS["sigDc"+i].load(url); });
+    rasId = res.id; rasVer = res.versao; cultoUlt = "";
+    $("rasBox").hidden = true; $("resultado").hidden = true;
+    rasSt("☁️ Continuando o relatório. Última alteração: " + escH(res.atualizadoEm) + " por " + escH(res.atualizadoPor) + ".");
+    setStatus(""); window.scrollTo({ top:0, behavior:"smooth" });
+  }).withFailureHandler(e => { rasSt(escH(erroMsg(e)), true); rasListar(); }).abrirRascunho(SENHA, id);
+}
+$("btnRasNovo").onclick = () => { $("rasBox").hidden = true; };
+$("form").addEventListener("input", rascunhoMudou);
+$("form").addEventListener("change", rascunhoMudou);
+
+/* O relatório avisa o app qual culto está acontecendo e busca quantas fichas de visitante já existem. */
+let cultoTimer = null, cultoUlt = "";
+function cultoInfo(){ const r = collect(); return { iso: r.data, hora: String(r.horario||"").slice(0,5), tipo: r.tipoCulto || "", nome: r.eventoNome || r.feriadoNome || "" }; }
+function cultoSync(forcar, depois){
+  const c = cultoInfo();
+  if (!SENHA || !c.iso || !/^\d{2}:\d{2}$/.test(c.hora)){ if (depois) depois(); return; }
+  const chave = [c.iso, c.hora, c.tipo, c.nome].join("|");
+  if (!forcar && chave === cultoUlt){ if (depois) depois(); return; }
+  cultoUlt = chave;
+  google.script.run.withSuccessHandler(res => { $("visitantes").value = String(res.visitantes || 0); recalc(); if (depois) depois(); })
+    .withFailureHandler(() => { cultoUlt = ""; if (depois) depois(); }).registrarCultoDia(SENHA, c.iso, c.hora, c.tipo, c.nome);
+}
+function cultoAgendar(){ clearTimeout(cultoTimer); cultoTimer = setTimeout(() => cultoSync(false), 1200); }
+["data","horario","eventoNome","feriadoNome"].forEach(id => $(id).addEventListener("change", cultoAgendar));
+$("eventoNome").addEventListener("input", cultoAgendar); $("feriadoNome").addEventListener("input", cultoAgendar);
+document.querySelectorAll('input[name="tipoCulto"]').forEach(x => x.addEventListener("change", cultoAgendar));
+$("btnVisConta").onclick = () => { $("btnVisConta").disabled = true; cultoSync(true, () => { $("btnVisConta").disabled = false; }); };
 function tipoDet(){
   const tc = (document.querySelector('input[name="tipoCulto"]:checked')||{}).value || "";
   $("tdEvento").hidden = !(tc === "Culto com evento especial" || tc === "Evento Especial");
@@ -1075,6 +1174,7 @@ function go(tela){
   if (tela === "adm") { admAbrir(); qrAbrir(); funAbrir(); lemAbrir(); }
   if (tela === "home") minhaCarregar();
   if (tela === "dash") dashAbrir();
+  if (tela === "app") rasListar();
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
 function lockMsg(msg, kind){ const s=$("lockStatus"); s.textContent=msg||""; s.className="status"+(kind?" "+kind:""); }
@@ -1584,6 +1684,12 @@ function semImagens(r){
   return c;
 }
 function salvar(){
+  if (!$("data").value){ setStatus("Preencha a data do culto antes de salvar.","err"); $("data").focus(); return; }
+  setStatus("Contando as fichas de visitante…"); $("btnSave").disabled = true;
+  cultoSync(true, () => { $("btnSave").disabled = false; salvarAgora(); });
+}
+function salvarAgora(){
+  clearTimeout(rasTimer);
   const r = collect(true);
   if (!r.data){ setStatus("Preencha a data do culto antes de salvar.","err"); $("data").focus(); return; }
   if (!window.jspdf){ setStatus("O gerador de PDF não carregou. Recarregue a página.","err"); return; }
@@ -1596,14 +1702,15 @@ function salvar(){
       $("btnSave").disabled = false;
       setStatus(corrigindo ? "✓ Correção salva. O relatório na planilha e o PDF foram atualizados." : "Relatório salvo na planilha.","ok");
       if (res && res.link){ $("pdfLink").href = res.link; $("resultado").hidden = false; $("resultado").scrollIntoView({behavior:"smooth"}); }
-      ULTIMO_ID = (res && res.id) || editingId || ""; $("visAtuStatus").textContent = ""; $("btnVisAtuRes").closest(".vis-atu").hidden = !ULTIMO_ID;
+      ULTIMO_ID = (res && res.id) || editingId || "";
+      if (!corrigindo){ rasId = ""; rasVer = 0; clearTimeout(rasTimer); rasSt(""); } $("visAtuStatus").textContent = ""; $("btnVisAtuRes").closest(".vis-atu").hidden = !ULTIMO_ID;
     })
     .withFailureHandler(err => {
       $("btnSave").disabled = false;
       setStatus("Não foi possível salvar: " + (err && err.message || "erro") + ". Tente de novo.","err");
     })
   if (corrigindo) run.atualizarRelatorio(SENHA, editingId, semImagens(r), b64, pdfName(r), r);
-  else run.salvarRelatorio(SENHA, semImagens(r), b64, pdfName(r), r);
+  else run.salvarRelatorio(SENHA, semImagens(r), b64, pdfName(r), r, rasId);
 }
 
 /* ---------- corrigir relatório salvo ---------- */
@@ -1659,7 +1766,7 @@ function corrAbrir(it, bt){
     fill(rr);
     Object.values(PADS).forEach(p => p.clear());
     (rr.assDiaconos||[]).forEach((url,i) => { if (url && PADS["sigDc"+i]) PADS["sigDc"+i].load(url); });
-    editingId = it.id;
+    editingId = it.id; clearTimeout(rasTimer); rasId = ""; rasVer = 0; rasSt(""); $("rasBox").hidden = true;
     $("editing").textContent = "✏️ Corrigindo o relatório de " + it.data + (it.horario ? " (" + it.horario + ")" : "") + ". Ao salvar, ele será substituído pela versão corrigida. Para fazer um relatório novo, toque em Novo relatório.";
     $("editing").hidden = false; $("btnSave").textContent = "Salvar correção";
     $("corrBox").hidden = true; $("resultado").hidden = true; setStatus("");
@@ -1702,6 +1809,21 @@ function ajustaContato(){
   if (c !== "Sim") $("vWhats").value = "";
 }
 $("vData").addEventListener("change", ajustaDia);
+$("vData").addEventListener("change", visCultos);
+function visCultos(){
+  const iso = $("vData").value, sel = $("vCulto");
+  if (!iso){ $("vCultoBox").hidden = true; sel.textContent = ""; return; }
+  google.script.run.withSuccessHandler(lista => {
+    if ($("vData").value !== iso) return;
+    const ant = sel.value; sel.textContent = "";
+    lista.forEach(c => sel.appendChild(new Option(horaTxt(c.hora) + (c.nome ? " – " + c.nome : c.tipo && c.tipo !== "Culto Regular" ? " – " + c.tipo : ""), c.hora)));
+    if (!lista.length) sel.appendChild(new Option("Sem culto registrado neste dia", ""));
+    let sug = lista.length ? lista[0].hora : "";
+    if (iso === hojeISO()){ const ag = new Date(), m = ag.getHours()*60 + ag.getMinutes(); lista.forEach(c => { const [h,mi] = c.hora.split(":").map(Number); if (h*60+mi-30 <= m) sug = c.hora; }); }
+    sel.value = lista.some(c => c.hora === ant) ? ant : sug;
+    $("vCultoBox").hidden = lista.length < 2;
+  }).withFailureHandler(() => { $("vCultoBox").hidden = true; }).cultosDoDia(SENHA, iso);
+}
 $("vDia").addEventListener("change", () => { $("vDiaOutroBox").hidden = $("vDia").value !== "Outro"; });
 $("vContatoBox").addEventListener("change", ajustaContato);
 $("vWhats").addEventListener("input", e => { e.target.value = mascaraWhats(soDig(e.target.value)); });
@@ -1734,7 +1856,7 @@ $("visForm").addEventListener("submit", e => {
   const c = contatoAtual();
   const v = { data:$("vData").value, dia: $("vDia").value === "Outro" ? $("vDiaOutro").value.trim() : $("vDia").value,
     nome:$("vNome").value.trim().replace(/\s+/g," "), idade:$("vIdade").value.trim(), bairro:$("vBairro").value.trim(),
-    cidade:$("vCidade").value.trim(), contato:c, whats: c === "Sim" ? soDig($("vWhats").value) : "" };
+    cidade:$("vCidade").value.trim(), contato:c, whats: c === "Sim" ? soDig($("vWhats").value) : "", horario: $("vCulto").value || "" };
   $("btnVisSave").disabled = true; visSetStatus("visStatus","Salvando…");
   google.script.run
     .withSuccessHandler(res => {
@@ -2197,6 +2319,7 @@ $("btnEscPdf").onclick = async () => {
 let visIniciado = false;
 function visAbrir(){
   if (!visIniciado){ visIniciado = true; $("vData").value = hojeISO(); ajustaDia(); $("rData").value = hojeISO(); }
+  visCultos();
   carregarDatas(); carregarVisitantes();
 }
 </script>
