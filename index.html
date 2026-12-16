@@ -98,8 +98,25 @@ input[readonly]{background:transparent;font-weight:600}
 .diac{display:flex;flex-direction:column;gap:6px;min-width:0}
 .diac .lab{font-size:13px;color:var(--muted)}
 .sigwrap{position:relative}
-canvas.sig{display:block;width:100%;aspect-ratio:4/1;max-width:100%;background:#ffffff;border:1px dashed var(--line);border-radius:4px;touch-action:none;cursor:crosshair}
-.sigwrap .hint{position:absolute;left:10px;bottom:6px;font-size:12px;color:#8a93a3;pointer-events:none}
+canvas.sig{display:block;width:100%;aspect-ratio:4/1;max-width:100%;background:#ffffff;border:1px dashed var(--line);border-radius:4px;cursor:pointer}
+.sigwrap .hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:600;color:#1b3a8f;pointer-events:none}
+.sigwrap .hint[hidden]{display:none}
+/* tela cheia para assinar */
+.sigfull{position:fixed;inset:0;z-index:9999;background:#eef1f6;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));gap:8px;overscroll-behavior:contain}
+.sigfull[hidden]{display:none}
+.sigfull .sf-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;color:#16202f}
+.sigfull .sf-top b{font-size:16px}
+.sigfull .sf-top small{color:#5b6678;font-size:13px}
+.sigfull .sf-area{position:relative;flex:1;min-height:0;background:#fff;border:2px solid #c9d1df;border-radius:8px;overflow:hidden}
+.sigfull canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.sigfull .sf-linha{position:absolute;left:6%;right:6%;bottom:24%;border-bottom:2px solid #9aa5b8;pointer-events:none}
+.sigfull .sf-x{position:absolute;left:6%;bottom:calc(24% + 4px);font-size:22px;color:#9aa5b8;pointer-events:none}
+.sigfull .sf-dica{position:absolute;left:0;right:0;top:40%;text-align:center;color:#9aa5b8;font-size:18px;pointer-events:none}
+.sigfull .sf-bar{display:flex;gap:8px}
+.sigfull .sf-bar button{flex:1;min-height:48px;font-size:16px;color:#16202f;background:#fff;border:1px solid #c9d1df}
+.sigfull .sf-bar button.primary{background:#1b3a8f;border-color:#1b3a8f;color:#fff}
+.sigfull .sf-bar button:disabled{opacity:.45}
+body.sf-aberta{overflow:hidden}
 .sigbar{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
 .sigbar button{padding:4px 10px;font-size:12px}
 .logo{width:84px;height:84px;object-fit:contain;margin-bottom:6px}
@@ -849,12 +866,88 @@ let editingId = null;
 
 /* ---------- quadros de assinatura (toque / mouse) ---------- */
 const PADS = {};
-function makePad(id, label){
+/* Tela cheia de assinatura: uma só, usada por todos os quadros de assinatura. */
+const SF = (() => {
+  const el = document.createElement("div"); el.className = "sigfull"; el.hidden = true;
+  el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true");
+  el.innerHTML = `<div class="sf-top"><b id="sfTitulo">Assinatura</b><small id="sfGiro">Dica: deite o celular para ter mais espaço</small></div>
+    <div class="sf-area"><div class="sf-dica" id="sfDica">Assine aqui com o dedo</div><div class="sf-x">✕</div><div class="sf-linha"></div><canvas id="sfCanvas" aria-label="Quadro de assinatura em tela cheia"></canvas></div>
+    <div class="sf-bar"><button type="button" id="sfLimpar">Limpar</button><button type="button" id="sfCancelar">Cancelar</button><button type="button" class="primary" id="sfPronto" disabled>Pronto</button></div>`;
+  document.body.appendChild(el);
+  const c = el.querySelector("canvas"), ctx = c.getContext("2d");
+  let tracos = [], atual = null, aoTerminar = null, W = 0, H = 0;
+  const LARG = 3.2;   // espessura do traço na tela (px)
+  function medir(){
+    const area = c.parentElement.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    const nW = area.width, nH = area.height;
+    if (W && H && tracos.length && (nW !== W || nH !== H)){
+      const k = Math.min(nW / W, nH / H);   // celular girou: reduz/aumenta o desenho sem cortar
+      tracos = tracos.map(t => t.map(p => ({ x: p.x * k, y: p.y * k })));
+    }
+    W = nW; H = nH; c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); desenhar();
+    $("sfGiro").hidden = window.innerWidth > window.innerHeight;
+  }
+  function desenhar(){
+    ctx.clearRect(0, 0, W, H); ctx.lineWidth = LARG; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = ctx.fillStyle = "#0b1f6b";
+    tracos.forEach(t => {
+      if (t.length === 1){ ctx.beginPath(); ctx.arc(t[0].x, t[0].y, LARG / 2, 0, Math.PI * 2); ctx.fill(); return; }
+      ctx.beginPath(); ctx.moveTo(t[0].x, t[0].y); for (let i = 1; i < t.length; i++) ctx.lineTo(t[i].x, t[i].y); ctx.stroke();
+    });
+  }
+  function estado(){ const tem = tracos.length > 0; $("sfPronto").disabled = !tem; $("sfDica").hidden = tem; }
+  const pos = e => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  c.addEventListener("pointerdown", e => { e.preventDefault(); c.setPointerCapture(e.pointerId); atual = [pos(e)]; tracos.push(atual); desenhar(); estado(); });
+  c.addEventListener("pointermove", e => {
+    if (!atual) return; e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    (evs.length ? evs : [e]).forEach(ev => atual.push(pos(ev)));
+    desenhar();
+  });
+  const fim = () => { atual = null; };
+  c.addEventListener("pointerup", fim); c.addEventListener("pointercancel", fim);
+  /** Recorta o desenho e encaixa no tamanho da assinatura do PDF (800 × 200), centralizado. */
+  function exportar(){
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    tracos.forEach(t => t.forEach(p => { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }));
+    const OW = 800, OH = 200, M = 14, bw = Math.max(x1 - x0, 1), bh = Math.max(y1 - y0, 1);
+    const k = Math.min((OW - 2 * M) / bw, (OH - 2 * M) / bh, 4);
+    const ox = (OW - bw * k) / 2 - x0 * k, oy = (OH - bh * k) / 2 - y0 * k;
+    const cv = document.createElement("canvas"); cv.width = OW; cv.height = OH; const g = cv.getContext("2d");
+    g.lineWidth = Math.max(3, Math.min(7, LARG * k)); g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = g.fillStyle = "#0b1f6b";
+    tracos.forEach(t => {
+      if (t.length === 1){ g.beginPath(); g.arc(t[0].x * k + ox, t[0].y * k + oy, g.lineWidth / 2, 0, Math.PI * 2); g.fill(); return; }
+      g.beginPath(); g.moveTo(t[0].x * k + ox, t[0].y * k + oy); for (let i = 1; i < t.length; i++) g.lineTo(t[i].x * k + ox, t[i].y * k + oy); g.stroke();
+    });
+    return cv;
+  }
+  function fechar(res){
+    el.hidden = true; document.body.classList.remove("sf-aberta");
+    window.removeEventListener("resize", medir);
+    const f = aoTerminar; aoTerminar = null; if (f) f(res);
+  }
+  $("sfLimpar").onclick = () => { tracos = []; desenhar(); estado(); };
+  $("sfCancelar").onclick = () => fechar(null);
+  $("sfPronto").onclick = () => fechar(tracos.length ? exportar() : null);
+  return {
+    abrir(titulo, cb){
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      $("sfTitulo").textContent = titulo; tracos = []; atual = null; W = H = 0; aoTerminar = cb;
+      el.hidden = false; document.body.classList.add("sf-aberta");
+      window.addEventListener("resize", medir);
+      requestAnimationFrame(() => { medir(); estado(); });
+    },
+    aberta(){ return !el.hidden; }
+  };
+})();
+
+/** Quadro de assinatura do formulário: tocar abre a tela cheia; depois mostra a assinatura feita. */
+function makePad(id, label, nomeDe){
   const wrap = document.createElement("div");
   const box = document.createElement("div"); box.className = "sigwrap";
   const c = document.createElement("canvas"); c.className = "sig"; c.id = id;
-  c.width = 800; c.height = 200; c.setAttribute("role","img"); c.setAttribute("aria-label", label);
-  const hint = document.createElement("span"); hint.className = "hint"; hint.textContent = "Assine aqui";
+  c.width = 800; c.height = 200; c.setAttribute("role","button"); c.setAttribute("tabindex","0"); c.setAttribute("aria-label", label + " — toque para assinar");
+  const hint = document.createElement("span"); hint.className = "hint"; hint.textContent = "✍️ Toque aqui para assinar";
   box.append(c, hint);
   const bar = document.createElement("div"); bar.className = "sigbar";
   const st = document.createElement("span"); st.textContent = "";
@@ -863,20 +956,21 @@ function makePad(id, label){
   wrap.append(box, bar);
 
   const ctx = c.getContext("2d");
-  ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#0b1f6b";
-  let drawing = false, last = null;
   const pad = { empty: true,
     clear(){ ctx.clearRect(0,0,c.width,c.height); pad.empty = true; hint.hidden = false; st.textContent = ""; },
     data(){ return pad.empty ? "" : c.toDataURL("image/png"); },
-    load(url){ pad.clear(); if (!url) return; const im = new Image(); im.onload = () => { ctx.drawImage(im, 0, 0, c.width, c.height); }; im.src = url; pad.empty = false; hint.hidden = true; st.textContent = "✓ Assinado"; } };
-  const pos = e => { const r = c.getBoundingClientRect(); return { x:(e.clientX-r.left)*c.width/r.width, y:(e.clientY-r.top)*c.height/r.height }; };
-  c.addEventListener("pointerdown", e => { e.preventDefault(); c.setPointerCapture(e.pointerId); drawing = true; last = pos(e);
-    ctx.beginPath(); ctx.arc(last.x,last.y,ctx.lineWidth/2,0,Math.PI*2); ctx.fillStyle = ctx.strokeStyle; ctx.fill(); });
-  c.addEventListener("pointermove", e => { if(!drawing) return; e.preventDefault(); const p = pos(e);
-    ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last = p;
-    if (pad.empty){ pad.empty = false; hint.hidden = true; st.textContent = "✓ Assinado"; } });
-  const end = () => { if (drawing && window.rascunhoMudou) rascunhoMudou(); drawing = false; };
-  c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end); c.addEventListener("pointerleave", end);
+    load(url){ pad.clear(); if (!url) return; const im = new Image(); im.onload = () => { ctx.drawImage(im, 0, 0, c.width, c.height); }; im.src = url; pad.empty = false; hint.hidden = true; st.textContent = "✓ Assinado (toque para assinar de novo)"; } };
+  const abrir = () => {
+    const nome = nomeDe ? nomeDe() : "";
+    SF.abrir(nome ? label + " — " + nome : label, cv => {
+      if (!cv) return;   // cancelou: mantém a assinatura que já estava
+      ctx.clearRect(0,0,c.width,c.height); ctx.drawImage(cv, 0, 0);
+      pad.empty = false; hint.hidden = true; st.textContent = "✓ Assinado (toque para assinar de novo)";
+      if (window.rascunhoMudou) rascunhoMudou();
+    });
+  };
+  c.addEventListener("click", abrir);
+  c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); abrir(); } });
   clr.onclick = () => { pad.clear(); if (window.rascunhoMudou) rascunhoMudou(); };
   PADS[id] = pad;
   return wrap;
@@ -917,7 +1011,7 @@ function ajustaDz(n){
   for (let i=0;i<N_DC;i++){
     const d = document.createElement("div"); d.className="diac"; d.id = "diacBox"+i; d.hidden = i >= DC_INICIAL;
     d.innerHTML = `<label class="lab" for="dcSel${i}">Helper ${i+1}</label><select id="dcSel${i}" class="dc-sel"><option value="">Escolher o helper</option></select><input id="dc${i}" placeholder="Escreva o nome completo" maxlength="60" hidden>`;
-    d.appendChild(makePad("sigDc"+i, "Assinatura do helper "+(i+1)));
+    d.appendChild(makePad("sigDc"+i, "Helper "+(i+1), () => $("dc"+i).value.trim()));
     g.appendChild(d);
     const sel = d.querySelector("select"), inp = d.querySelector("input");
     sel.addEventListener("change", () => {
