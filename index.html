@@ -239,6 +239,26 @@ button:disabled{opacity:.5;cursor:default}
 .linkbtn b{color:var(--accent)}
 .menu-btn.adm .ic{background:#0f766e;color:#fff}
 .menu-btn.dash .ic{background:#b45309;color:#fff}
+.menu-btn.todos .ic{background:#334155;color:#fff}
+.td-filtros{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.td-filtros{grid-template-columns:1fr}}
+.td-filtros select{font:inherit;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:4px;padding:9px 10px;width:100%}
+.td-lista{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.td-mes{font-family:var(--display);font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:14px 2px 0}
+.td-item{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 14px 12px}
+.td-item .tt{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.td-item .tt b{font-family:var(--display);font-size:17px}
+.td-tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.td-num{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 4px;font-size:14px}
+.td-num span b{font-weight:700}
+.td-quem{font-size:12px;color:var(--muted)}
+.td-bts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.td-bts a,.td-bts button{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;font-size:14px;font-weight:600;border-radius:6px;border:1px solid var(--line);background:var(--field);color:var(--fg);text-decoration:none}
+.td-bts .ver{border-color:var(--accent);color:var(--accent)}
+.td-bts .exc{color:#b42318;border-color:color-mix(in srgb,#b42318 40%,var(--line))}
+.td-conf{margin-top:10px;padding:10px 12px;border-radius:6px;background:color-mix(in srgb,#b42318 10%,transparent);border:1px solid color-mix(in srgb,#b42318 45%,transparent);font-size:14px}
+.td-conf .td-bts{margin-top:8px}
+.td-conf .sim{background:#b42318;border-color:#b42318;color:#fff}
 .dash-meses{display:flex;flex-wrap:wrap;gap:8px}
 .dash-meses button{padding:9px 14px;border-radius:999px;font-size:15px;font-weight:600;border:1.5px solid var(--line);background:var(--field);color:var(--fg)}
 .dash-meses button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
@@ -459,6 +479,10 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/></svg></span>
       <span><b>Dashboard</b><span class="d">Números dos cultos, visitantes e equipe, mês a mês</span></span>
     </button>
+    <button type="button" class="menu-btn todos" data-go="todos" data-perm="admin">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>
+      <span><b>Todos os relatórios</b><span class="d">Ver, baixar o PDF ou excluir qualquer relatório feito</span></span>
+    </button>
     <button type="button" class="menu-btn adm" data-go="adm" data-perm="admin">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19.5 10.5v-1.2M19.5 16.7v-1.2M16.8 13h-1.2M23.4 13h-1.2M17.6 11.1l-.8-.8M22.2 15.7l-.8-.8M17.6 14.9l-.8.8M22.2 10.3l-.8.8"/><circle cx="19.5" cy="13" r="1.6"/></svg></span>
       <span><b>Usuários</b><span class="d">Cadastrar pessoas e liberar o que cada uma pode usar</span></span>
@@ -621,6 +645,28 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
 </div>
 </div>
 
+<div id="todos" hidden>
+<div class="wrap">
+  <header class="top">
+    <button type="button" class="back" data-go="home">← Início</button>
+    <span class="eyebrow">54ª IEQ · Administrador</span>
+    <h1>Todos os relatórios</h1>
+    <p class="sub">Todos os relatórios já salvos, do mais novo para o mais antigo. Toque em Ver PDF, Baixar PDF ou Excluir.</p>
+  </header>
+  <section class="card">
+    <div class="td-filtros">
+      <label class="f">Buscar<input id="tdBusca" type="search" placeholder="Data, nome, evento…" autocomplete="off"></label>
+      <label class="f">Mês<select id="tdMes"><option value="">Todos os meses</option></select></label>
+    </div>
+    <div class="row-btns" style="margin-top:4px">
+      <button type="button" id="tdCsv">⬇️ Baixar lista (Excel)</button>
+      <button type="button" id="tdRecarregar">🔄 Recarregar</button>
+      <span class="status" id="tdStatus" role="status"></span>
+    </div>
+  </section>
+  <div id="tdLista" class="td-lista"></div>
+</div>
+</div>
 <div id="dash" hidden>
 <div class="wrap">
   <header class="top">
@@ -1302,22 +1348,23 @@ const PERM_NOMES = { relatorio:"Relatório de culto", corrigir:"Corrigir relató
 const pode = p => !!EU && (EU.perms.includes(p) || EU.perms.includes("admin"));
 
 function go(tela){
-  const perm = { app:"relatorio", vis:"visitantes", esc:"escala", adm:"admin", dash:"dashboard" }[tela];
+  const perm = { app:"relatorio", vis:"visitantes", esc:"escala", adm:"admin", dash:"dashboard", todos:"admin" }[tela];
   if (perm && !pode(perm) && !(tela === "app" && pode("corrigir"))) tela = "home";
-  ["home","app","vis","esc","adm","dash"].forEach(id => { $(id).hidden = id !== tela; });
+  ["home","app","vis","esc","adm","dash","todos"].forEach(id => { $(id).hidden = id !== tela; });
   window.scrollTo(0,0);
   if (tela === "vis") visAbrir();
   if (tela === "esc") escAbrir();
   if (tela === "adm") { admAbrir(); qrAbrir(); funAbrir(); lemAbrir(); }
   if (tela === "home") minhaCarregar();
   if (tela === "dash") dashAbrir();
+  if (tela === "todos") tdAbrir();
   if (tela === "app"){ rasListar(); dcCarregarLista(); }
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
 function lockMsg(msg, kind){ const s=$("lockStatus"); s.textContent=msg||""; s.className="status"+(kind?" "+kind:""); }
 function authTela(id){ ["fEntrar","fCadastro","fAdmin0","fTroca","fContato","fRecuperar"].forEach(f => $(f).hidden = f !== id); lockMsg(""); const first=$(id).querySelector("input"); if(first) setTimeout(()=>first.focus(),50); }
 document.querySelectorAll("[data-auth]").forEach(b => b.onclick = () => authTela(b.dataset.auth));
-function mostrarLock(){ ["home","app","vis","esc","adm"].forEach(id=>$(id).hidden=true); $("lock").hidden=false; }
+function mostrarLock(){ ["home","app","vis","esc","adm","dash","todos"].forEach(id=>$(id).hidden=true); $("lock").hidden=false; }
 function aplicarUsuario(u){
   EU = u;
   $("olaNome").textContent = (u.nome||"").split(" ")[0];
@@ -2461,6 +2508,91 @@ function visAbrir(){
   visCultos();
   carregarDatas(); carregarVisitantes();
 }
+
+/* ---------- Todos os relatórios (administrador) ---------- */
+let TD = [];
+const TD_MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+function tdMsg(m,k){ const s=$("tdStatus"); s.textContent=m||""; s.className="status"+(k?" "+k:""); }
+function tdMesNome(ym){ return ym ? TD_MESES[+ym.slice(5,7)-1] + " de " + ym.slice(0,4) : "Sem data"; }
+function tdBaixarUrl(link){ const m = /\/d\/([\w-]{20,})/.exec(link||"") || /[?&]id=([\w-]{20,})/.exec(link||""); return m ? "https://drive.google.com/uc?export=download&id=" + m[1] : link; }
+function tdAbrir(){
+  tdMsg("Carregando…"); $("tdLista").textContent = "";
+  google.script.run.withSuccessHandler(l => {
+    TD = l || []; tdMsg(TD.length ? "" : "");
+    const sel = $("tdMes"), atual = sel.value, meses = [...new Set(TD.map(x => (x.iso||"").slice(0,7)).filter(Boolean))];
+    sel.textContent = ""; sel.appendChild(new Option("Todos os meses", ""));
+    meses.forEach(ym => sel.appendChild(new Option(tdMesNome(ym).replace(/^./, c => c.toUpperCase()), ym)));
+    sel.value = meses.indexOf(atual) >= 0 ? atual : "";
+    tdMostrar();
+  }).withFailureHandler(e => tdMsg(erroMsg(e),"err")).todosRelatorios(SENHA);
+}
+function tdFiltrados(){
+  const q = $("tdBusca").value.trim().toLowerCase(), ym = $("tdMes").value;
+  return TD.filter(x => (!ym || (x.iso||"").startsWith(ym)) &&
+    (!q || [x.data,x.dia,x.hora,x.tipo,x.evento,x.enviadoPor,x.corrigidoPor].join(" ").toLowerCase().includes(q)));
+}
+function tdMostrar(){
+  const box = $("tdLista"); box.textContent = "";
+  const l = tdFiltrados();
+  tdMsg(TD.length ? l.length + " de " + TD.length + " relatório" + (TD.length === 1 ? "" : "s") : "");
+  if (!l.length){ const p=document.createElement("p"); p.className="hint-p"; p.textContent = TD.length ? "Nenhum relatório com essa busca." : "Nenhum relatório salvo ainda."; box.appendChild(p); return; }
+  let mesAtual = null;
+  l.forEach(it => {
+    const ym = (it.iso||"").slice(0,7);
+    if (ym !== mesAtual){ mesAtual = ym; const h=document.createElement("h3"); h.className="td-mes"; h.textContent = tdMesNome(ym); box.appendChild(h); }
+    const d = document.createElement("div"); d.className = "td-item";
+    const tt = document.createElement("div"); tt.className = "tt";
+    const b = document.createElement("b"); b.textContent = [it.data || "Sem data", it.dia, it.hora].filter(Boolean).join(" · "); tt.appendChild(b);
+    const tag = [it.tipo, it.evento].filter(Boolean).join(": ");
+    if (tag){ const t=document.createElement("span"); t.className="td-tag"; t.textContent=tag; tt.appendChild(t); }
+    const nums = document.createElement("div"); nums.className = "td-num";
+    [["Total", it.total], ["Visitantes", it.visitantes], ["Arrecadação", /^-?\d/.test(it.arrec||"") ? "R$ " + it.arrec : it.arrec]].forEach(([k,v]) => { if (v === "" || v == null) return; const s=document.createElement("span"); s.append(k + " "); const bb=document.createElement("b"); bb.textContent=v; s.appendChild(bb); nums.appendChild(s); });
+    const quem = document.createElement("div"); quem.className = "td-quem";
+    quem.textContent = "Enviado" + (it.enviadoPor ? " por " + it.enviadoPor : "") + (it.enviadoEm ? " em " + it.enviadoEm : "") + (it.corrigidoPor ? " · corrigido por " + it.corrigidoPor + (it.corrigidoEm ? " em " + it.corrigidoEm : "") : "");
+    const bts = document.createElement("div"); bts.className = "td-bts";
+    if (it.link){
+      const v=document.createElement("a"); v.className="ver"; v.href=it.link; v.target="_blank"; v.rel="noopener"; v.textContent="📄 Ver PDF";
+      const dl=document.createElement("a"); dl.href=tdBaixarUrl(it.link); dl.target="_blank"; dl.rel="noopener"; dl.textContent="⬇️ Baixar PDF";
+      bts.append(v, dl);
+    } else { const s=document.createElement("span"); s.className="td-quem"; s.textContent="Sem PDF"; bts.appendChild(s); }
+    const ex=document.createElement("button"); ex.type="button"; ex.className="exc"; ex.textContent="🗑️ Excluir";
+    ex.onclick = () => tdConfirmar(it, d, ex);
+    bts.appendChild(ex);
+    d.append(tt, nums, quem, bts); box.appendChild(d);
+  });
+}
+function tdConfirmar(it, d, ex){
+  if (d.querySelector(".td-conf")) return;
+  ex.disabled = true;
+  const c = document.createElement("div"); c.className = "td-conf";
+  const p = document.createElement("div"); p.innerHTML = "<b>Excluir este relatório?</b> Ele sai da planilha e o PDF vai para a lixeira do Google Drive (dá para recuperar por 30 dias). Uma cópia da linha fica na aba “Relatórios excluídos”.";
+  const bts = document.createElement("div"); bts.className = "td-bts";
+  const sim = document.createElement("button"); sim.type="button"; sim.className="sim"; sim.textContent="Sim, excluir";
+  const nao = document.createElement("button"); nao.type="button"; nao.textContent="Não, manter";
+  const st = document.createElement("p"); st.className="status"; st.style.margin="6px 0 0";
+  nao.onclick = () => { c.remove(); ex.disabled = false; };
+  sim.onclick = () => {
+    sim.disabled = nao.disabled = true; st.textContent = "Excluindo…";
+    google.script.run.withSuccessHandler(() => {
+      TD = TD.filter(x => x.chave !== it.chave); tdMostrar(); tdMsg("✓ Relatório de " + (it.data||"") + (it.hora ? " · " + it.hora : "") + " excluído.","ok");
+    }).withFailureHandler(e => { sim.disabled = nao.disabled = false; st.textContent = erroMsg(e); st.className = "status err"; })
+      .excluirRelatorio(SENHA, it.chave);
+  };
+  bts.append(sim, nao); c.append(p, bts, st); d.appendChild(c);
+}
+$("tdBusca").addEventListener("input", tdMostrar);
+$("tdMes").addEventListener("change", tdMostrar);
+$("tdRecarregar").onclick = tdAbrir;
+$("tdCsv").onclick = () => {
+  const l = tdFiltrados(); if (!l.length){ tdMsg("Nada para baixar.","err"); return; }
+  const q = v => '"' + String(v == null ? "" : v).replace(/"/g,'""') + '"';
+  const linhas = [["Data","Dia","Horário","Tipo de culto","Evento / feriado","Total de presentes","Visitantes","Total de arrecadação","Enviado por","Enviado em","Corrigido por","PDF"]]
+    .concat(l.map(x => [x.data,x.dia,x.hora,x.tipo,x.evento,x.total,x.visitantes,x.arrec,x.enviadoPor,x.enviadoEm,x.corrigidoPor,x.link]));
+  const csv = "\ufeff" + linhas.map(r => r.map(q).join(";")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
+  a.download = "relatorios-54ieq" + ($("tdMes").value ? "-" + $("tdMes").value : "") + ".csv"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  tdMsg("✓ Lista baixada (abre no Excel ou no Google Planilhas).","ok");
+};
 </script>
 </body>
 </html>
