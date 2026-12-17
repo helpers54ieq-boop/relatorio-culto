@@ -134,6 +134,7 @@ td input{padding:6px 8px}
 .opts legend{font-size:14px;color:var(--muted);margin-bottom:8px;padding:0}
 .opts legend small{font-size:12px}
 .opt{position:relative;cursor:pointer}
+.hr-dica{margin:10px 0 0;font-size:14px;color:var(--muted)}
 .opt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
 .opt span{display:inline-block;padding:10px 16px;border:1.5px solid var(--line);border-radius:999px;background:var(--field);font-size:15px;font-weight:600;color:var(--fg)}
 .opt input:checked+span{border-color:var(--accent);background:var(--accent);color:#fff}
@@ -479,9 +480,9 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/></svg></span>
       <span><b>Dashboard</b><span class="d">Números dos cultos, visitantes e equipe, mês a mês</span></span>
     </button>
-    <button type="button" class="menu-btn todos" data-go="todos" data-perm="admin">
+    <button type="button" class="menu-btn todos" data-go="todos" data-perm="todosrel">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>
-      <span><b>Todos os relatórios</b><span class="d">Ver, baixar o PDF ou excluir qualquer relatório feito</span></span>
+      <span><b>Todos os relatórios</b><span class="d">Ver e baixar o PDF de qualquer relatório feito</span></span>
     </button>
     <button type="button" class="menu-btn adm" data-go="adm" data-perm="admin">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19.5 10.5v-1.2M19.5 16.7v-1.2M16.8 13h-1.2M23.4 13h-1.2M17.6 11.1l-.8-.8M22.2 15.7l-.8-.8M17.6 14.9l-.8.8M22.2 10.3l-.8.8"/><circle cx="19.5" cy="13" r="1.6"/></svg></span>
@@ -524,10 +525,18 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
   <div class="wrap">
     <section class="card">
       <h2>Culto</h2>
-      <div class="grid">
+      <fieldset class="opts" style="margin-top:0">
+        <legend>Qual culto?</legend>
+        <label class="opt"><input type="radio" name="hrCulto" value="0|10:00"><span>☀️ Domingo · 10h</span></label>
+        <label class="opt"><input type="radio" name="hrCulto" value="0|19:00"><span>🌙 Domingo · 19h</span></label>
+        <label class="opt"><input type="radio" name="hrCulto" value="3|20:00"><span>📖 Quarta · 20h</span></label>
+        <label class="opt"><input type="radio" name="hrCulto" value="outro"><span>➕ Outro</span></label>
+      </fieldset>
+      <p class="hr-dica" id="hrDica" hidden>Escolha a data e o horário do culto.</p>
+      <div class="grid" style="margin-top:12px">
         <label class="f">Data<input id="data" type="date"></label>
         <label class="f">Dia da semana<input id="diaSemana"></label>
-        <label class="f">Horário<input id="horario" type="time"></label>
+        <label class="f" id="hrBox" hidden>Horário<input id="horario" type="time"></label>
       </div>
     </section>
 
@@ -649,9 +658,9 @@ a.btnlink{display:inline-block;text-decoration:none;font-weight:600;border-radiu
 <div class="wrap">
   <header class="top">
     <button type="button" class="back" data-go="home">← Início</button>
-    <span class="eyebrow">54ª IEQ · Administrador</span>
+    <span class="eyebrow">54ª IEQ · Relatórios</span>
     <h1>Todos os relatórios</h1>
-    <p class="sub">Todos os relatórios já salvos, do mais novo para o mais antigo. Toque em Ver PDF, Baixar PDF ou Excluir.</p>
+    <p class="sub" id="tdSub">Todos os relatórios já salvos, do mais novo para o mais antigo.</p>
   </header>
   <section class="card">
     <div class="td-filtros">
@@ -1127,6 +1136,7 @@ function fill(r){
   for (let i=0;i<nDz;i++){ const d=dzs[i]||{}; $("dzNome"+i).value=d.nome||""; $("dzValor"+i).value=d.valor||""; }
   for (let i=0;i<N_DC;i++) $("dc"+i).value=(r.diaconos||[])[i]||"";
   dcOpcoes(); dcMostrar();
+  hrOutro = false; hrSync();
   const cq = String(r.criancas||"").trim();
   document.querySelectorAll('input[name="teveCriancas"]').forEach(x => x.checked = cq === "" ? false : (x.value === (intN(cq) > 0 ? "Sim" : "Não")));
   $("criQtdBox").hidden = !(intN(cq) > 0);
@@ -1143,7 +1153,8 @@ function blank(){
   fill({pastores:[{nome:PASTORES[0],presente:true}]});
   $("btnSave").textContent = "Salvar e gerar PDF";
   const today = new Date(); const iso = today.toISOString().slice(0,10);
-  $("data").value = iso; $("diaSemana").value = DIAS[today.getDay()];
+  $("data").value = isoLocal(today); $("diaSemana").value = DIAS[today.getDay()];
+  hrSugerir();
   Object.values(PADS).forEach(p=>p.clear());
   editingId = null; $("editing").hidden = true; recalc();
   clearTimeout(rasTimer); rasId = ""; rasVer = 0; if ($("rasStatus")) rasSt("");
@@ -1154,6 +1165,44 @@ $("form").addEventListener("input", e => {
   recalc();
 });
 $("form").addEventListener("submit", e => e.preventDefault());
+/* ---------- Qual culto? (Domingo 10h, Domingo 19h, Quarta 20h ou Outro) ---------- */
+let hrOutro = false;
+const isoLocal = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+function diaDe(iso){ if (!iso) return -1; const [y,m,d] = iso.split("-").map(Number); return new Date(y,m-1,d).getDay(); }
+/** Marca a opção certa conforme a data e o horário que estão no formulário. */
+function hrSync(){
+  const wd = diaDe($("data").value), h = ($("horario").value||"").slice(0,5);
+  const padrao = !hrOutro && h ? document.querySelector('input[name="hrCulto"][value="' + wd + '|' + h + '"]') : null;
+  document.querySelectorAll('input[name="hrCulto"]').forEach(x => x.checked = false);
+  if (padrao){ padrao.checked = true; $("hrBox").hidden = true; $("hrDica").hidden = true; return; }
+  if (hrOutro || h){ document.querySelector('input[name="hrCulto"][value="outro"]').checked = true; $("hrBox").hidden = false; $("hrDica").hidden = false; return; }
+  $("hrBox").hidden = true; $("hrDica").hidden = true;
+}
+function hrAvisa(id){ const el = $(id); el.dispatchEvent(new Event("input", {bubbles:true})); el.dispatchEvent(new Event("change", {bubbles:true})); }
+document.querySelectorAll('input[name="hrCulto"]').forEach(x => x.addEventListener("change", () => {
+  if (x.value === "outro"){
+    hrOutro = true; hrSync();
+    if (!document.querySelector('input[name="hrCulto"][value="outro"]').checked) return;
+    $("horario").value = ""; hrAvisa("horario"); $("horario").focus();
+    return;
+  }
+  hrOutro = false;
+  const [wd, h] = x.value.split("|"); const alvo = +wd;
+  // a data: mantém a que já está se for o mesmo dia da semana; senão usa hoje ou o último dia desse (domingo/quarta)
+  if (diaDe($("data").value) !== alvo){
+    const d = new Date(); d.setDate(d.getDate() - ((d.getDay() - alvo + 7) % 7));
+    $("data").value = isoLocal(d); hrAvisa("data");
+  }
+  $("horario").value = h; hrAvisa("horario");
+  hrSync();
+}));
+$("data").addEventListener("change", hrSync);
+/** Novo relatório: já sugere o culto do momento (domingo antes das 15h = 10h; domingo depois = 19h; quarta = 20h). */
+function hrSugerir(){
+  const d = new Date(), wd = d.getDay();
+  const h = wd === 0 ? (d.getHours() < 15 ? "10:00" : "19:00") : wd === 3 ? "20:00" : "";
+  hrOutro = false; $("horario").value = h; hrSync();
+}
 /* ---------- Rascunho: o relatório em andamento fica salvo na planilha ---------- */
 let rasId = "", rasVer = 0, rasTimer = null, rasOcupado = false, rasDeNovo = false;
 function rasSt(html, err){ const e = $("rasStatus"); e.hidden = !html; e.className = "ras-st" + (err ? " err" : ""); e.innerHTML = html || ""; }
@@ -1344,12 +1393,12 @@ function pdfName(r){ return `REFC_${(r.data||"sem-data")}${r.horario?"_"+r.horar
 let SENHA = "";            // guarda o "token" da sessão de quem entrou
 let EU = null;             // usuário logado: {login, nome, perms, ...}
 try { SENHA = localStorage.getItem("refcToken") || ""; } catch(_) {}
-const PERM_NOMES = { relatorio:"Relatório de culto", corrigir:"Corrigir relatórios", visitantes:"Visitantes", escala:"Escala", compartilhar:"Compartilhar a escala", dashboard:"Dashboard", dashfin:"Dashboard financeiro", admin:"Administrador" };
+const PERM_NOMES = { relatorio:"Relatório de culto", corrigir:"Corrigir relatórios", visitantes:"Visitantes", escala:"Escala", compartilhar:"Compartilhar a escala", dashboard:"Dashboard", dashfin:"Dashboard financeiro", todosrel:"Todos os relatórios (ver e baixar)", excluirrel:"Excluir relatórios", admin:"Administrador" };
 const pode = p => !!EU && (EU.perms.includes(p) || EU.perms.includes("admin"));
 
 function go(tela){
-  const perm = { app:"relatorio", vis:"visitantes", esc:"escala", adm:"admin", dash:"dashboard", todos:"admin" }[tela];
-  if (perm && !pode(perm) && !(tela === "app" && pode("corrigir"))) tela = "home";
+  const perm = { app:"relatorio", vis:"visitantes", esc:"escala", adm:"admin", dash:"dashboard", todos:"todosrel" }[tela];
+  if (perm && !pode(perm) && !(tela === "app" && pode("corrigir")) && !(tela === "todos" && pode("excluirrel"))) tela = "home";
   ["home","app","vis","esc","adm","dash","todos"].forEach(id => { $(id).hidden = id !== tela; });
   window.scrollTo(0,0);
   if (tela === "vis") visAbrir();
@@ -1369,7 +1418,7 @@ function aplicarUsuario(u){
   EU = u;
   $("olaNome").textContent = (u.nome||"").split(" ")[0];
   let algum = false;
-  document.querySelectorAll("#home [data-perm]").forEach(b => { const ok = pode(b.dataset.perm) || (b.dataset.perm === "relatorio" && pode("corrigir")); b.hidden = !ok; if (ok && b.dataset.perm!=="admin") algum = true; });
+  document.querySelectorAll("#home [data-perm]").forEach(b => { const ok = pode(b.dataset.perm) || (b.dataset.perm === "relatorio" && pode("corrigir")) || (b.dataset.perm === "todosrel" && pode("excluirrel")); b.hidden = !ok; if (ok && b.dataset.perm!=="admin") algum = true; });
   $("semPerm").hidden = algum || pode("admin");
   $("btnCorrigir").hidden = !(pode("corrigir") || pode("relatorio"));
   const share = pode("compartilhar");
@@ -2516,6 +2565,7 @@ function tdMsg(m,k){ const s=$("tdStatus"); s.textContent=m||""; s.className="st
 function tdMesNome(ym){ return ym ? TD_MESES[+ym.slice(5,7)-1] + " de " + ym.slice(0,4) : "Sem data"; }
 function tdBaixarUrl(link){ const m = /\/d\/([\w-]{20,})/.exec(link||"") || /[?&]id=([\w-]{20,})/.exec(link||""); return m ? "https://drive.google.com/uc?export=download&id=" + m[1] : link; }
 function tdAbrir(){
+  $("tdSub").textContent = "Todos os relatórios já salvos, do mais novo para o mais antigo. Toque em Ver PDF ou Baixar PDF" + (pode("excluirrel") ? ", ou em Excluir." : ".");
   tdMsg("Carregando…"); $("tdLista").textContent = "";
   google.script.run.withSuccessHandler(l => {
     TD = l || []; tdMsg(TD.length ? "" : "");
@@ -2555,9 +2605,11 @@ function tdMostrar(){
       const dl=document.createElement("a"); dl.href=tdBaixarUrl(it.link); dl.target="_blank"; dl.rel="noopener"; dl.textContent="⬇️ Baixar PDF";
       bts.append(v, dl);
     } else { const s=document.createElement("span"); s.className="td-quem"; s.textContent="Sem PDF"; bts.appendChild(s); }
-    const ex=document.createElement("button"); ex.type="button"; ex.className="exc"; ex.textContent="🗑️ Excluir";
-    ex.onclick = () => tdConfirmar(it, d, ex);
-    bts.appendChild(ex);
+    if (pode("excluirrel")){
+      const ex=document.createElement("button"); ex.type="button"; ex.className="exc"; ex.textContent="🗑️ Excluir";
+      ex.onclick = () => tdConfirmar(it, d, ex);
+      bts.appendChild(ex);
+    }
     d.append(tt, nums, quem, bts); box.appendChild(d);
   });
 }
