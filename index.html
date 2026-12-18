@@ -1522,6 +1522,8 @@ function dashRender(){
     + kpi("Média na nave central", m => media(m.cultos, c => c.nave), n0)
     + kpi("Crianças apresentadas", m => soma(m.cultos, c => c.criancas), n0)
     + '</div></section>';
+  // Estimativa de membros
+  h += '<section class="card" id="memCard"></section>';
   // Mês a mês
   const linhas = [
     ["Cultos com relatório", m => m.cultos.length, n0],
@@ -1589,6 +1591,64 @@ function dashRender(){
   ]);
   out.innerHTML = h;
   dashLinha(todos);
+  membrosCalc(todos);
+}
+/* ---------- Estimativa de membros ----------
+   Ideia: num domingo comum, só uma parte dos membros vem. Se em média vêm P membros
+   e cada membro vem em F% dos domingos, o número de membros é perto de P ÷ F.
+   P vem dos relatórios (presentes − visitantes, somando 10h e 19h do mesmo domingo);
+   F é a frequência média, que o administrador pode ajustar. */
+let MEM_FREQ = 70;
+try { const v = +localStorage.getItem("refcMemFreq"); if (v >= 40 && v <= 100) MEM_FREQ = v; } catch (e) {}
+function membrosCalc(todos){
+  const card = $("memCard"); if (!card) return;
+  const comum = c => { const t = (c.tipo || "").toLowerCase(); return !t || t === "culto regular" || t === "culto normal"; };
+  const dom = {};
+  todos.filter(c => (horCat(c) === "Dom 10h" || horCat(c) === "Dom 19h") && comum(c)).forEach(c => {
+    const d = dom[c.iso] = dom[c.iso] || { iso: c.iso, h: {}, todos: 0, adultos: 0, adOk: true };
+    if (d.h[horCat(c)]) return;   // relatório repetido do mesmo culto
+    d.h[horCat(c)] = 1;
+    d.todos += Math.max(0, (c.total || 0) - (c.visitantes || 0));
+    const ad = c.nave !== null && c.nave !== undefined ? c.nave + (c.helpers || 0) - (c.visitantes || 0)
+             : (c.infantil !== null && c.adolescentes !== null ? (c.total || 0) - c.infantil - c.adolescentes - (c.visitantes || 0) : null);
+    if (ad === null) d.adOk = false; else d.adultos += Math.max(0, ad);
+  });
+  let lista = Object.values(dom).filter(d => d.h["Dom 10h"] && d.h["Dom 19h"]);
+  const completos = lista.length >= 3;
+  if (!completos) lista = Object.values(dom);
+  const titulo = '<h2>Estimativa de membros <small>Cálculo aproximado a partir da presença nos domingos comuns (sem evento nem feriado).</small></h2>';
+  if (lista.length < 2){ card.innerHTML = titulo + '<p class="hint-p">Ainda não há domingos suficientes nos meses escolhidos. Marque mais meses ou espere mais relatórios (o ideal é ter pelo menos 4 domingos com os dois cultos).</p>'; return; }
+  const est = vals => {
+    const n = vals.length, m = vals.reduce((a, b) => a + b, 0) / n;
+    const sd = Math.sqrt(vals.reduce((a, b) => a + (b - m) * (b - m), 0) / Math.max(1, n - 1));
+    const e = 1.96 * sd / Math.sqrt(n), f = MEM_FREQ / 100;
+    return { m, max: Math.max(...vals), n,
+      v: m / f, lo: Math.max(Math.max(...vals), (m - e) / Math.min(1, f + 0.1)), hi: (m + e) / Math.max(0.3, f - 0.1) };
+  };
+  const T = est(lista.map(d => d.todos));
+  const adl = lista.filter(d => d.adOk), A = adl.length >= 2 ? est(adl.map(d => d.adultos)) : null;
+  const red = v => n0(Math.round(v / 5) * 5);
+  card.innerHTML = titulo
+    + '<div class="kpis">'
+    + '<div class="kpi"><div class="l">Membros (estimativa)</div><div class="v">≈ ' + red(T.v) + '</div><div class="d"><span class="eq">faixa provável: ' + red(T.lo) + ' a ' + red(T.hi) + '</span></div></div>'
+    + (A ? '<div class="kpi"><div class="l">Só jovens e adultos</div><div class="v">≈ ' + red(A.v) + '</div><div class="d"><span class="eq">sem Infantil e Adolescentes</span></div></div>' : '')
+    + '<div class="kpi"><div class="l">Membros por domingo (média)</div><div class="v">' + n0(T.m) + '</div><div class="d"><span class="eq">10h + 19h, sem visitantes</span></div></div>'
+    + '<div class="kpi"><div class="l">Domingo mais cheio</div><div class="v">' + n0(T.max) + '</div><div class="d"><span class="eq">mínimo certo de membros</span></div></div>'
+    + '</div>'
+    + '<label class="f" style="margin-top:16px"><span>Frequência média dos membros: <b id="memFreqTxt">' + MEM_FREQ + '%</b> dos domingos</span>'
+    + '<input type="range" id="memFreq" min="40" max="100" step="5" value="' + MEM_FREQ + '" style="width:100%;margin-top:6px"></label>'
+    + '<p class="hint-p" style="margin-top:6px">Quanto menor a frequência, maior o número de membros. Se a igreja tem um rol de membros, compare com ele e ajuste esta barra até bater; daí em diante a estimativa acompanha o crescimento.</p>'
+    + '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Como é calculado</summary><p class="hint-p" style="margin-top:8px">'
+    + 'Usamos ' + lista.length + ' domingo' + (lista.length > 1 ? 's' : '') + (completos ? ' com relatório das 10h e das 19h' : ' (alguns sem os dois cultos, então o número pode estar baixo)') + '. '
+    + 'Em cada domingo somamos os presentes dos dois cultos e tiramos os visitantes. Como nem todo membro vem todo domingo, dividimos a média pela frequência escolhida '
+    + '(ex.: se vêm 210 por domingo e cada membro vem em 70% dos domingos, são cerca de 210 ÷ 0,70 = 300 membros). '
+    + 'A faixa provável leva em conta a variação entre os domingos e uma frequência 10 pontos acima ou abaixo. '
+    + 'Quem vem aos dois cultos no mesmo domingo conta duas vezes, e quem só vem na quarta não entra. É uma estimativa, não uma contagem.</p></details>';
+  $("memFreq").addEventListener("input", e => {
+    MEM_FREQ = +e.target.value;
+    try { localStorage.setItem("refcMemFreq", String(MEM_FREQ)); } catch (er) {}
+    membrosCalc(todos); const s = $("memFreq"); if (s) s.focus();
+  });
 }
 let dashRO = null;
 function dashLinha(cs){
